@@ -1,5 +1,6 @@
 // How a value is written for a person, by the kind of its field. Views, tables and forms write it here.
 
+import { isKnownPoint, linePlot, linePoints } from "./line-plot.js";
 import { el, safeUrl } from "./markup.js";
 import { pictureNode } from "./picture.js";
 
@@ -223,6 +224,23 @@ const VALUE_WRITERS = {
 		return el("value-week", null, ...dayRows.map(({ shownName, dayHours }, dayIndex) => el("week-day", null, el("b", null, shownName),
 			el("week-bar", { "aria-hidden": "true" }, ...barNodes(dayBars[dayIndex])),
 			el("week-hours", null, ...dayHours))));
+	},
+	/** A small line with its last amount. Its ends in time and in amount are said to a screen reader and in the hint. */
+	line(givenPoints, { of: momentKind = "day", measure: amountField }) {
+		if (!Array.isArray(givenPoints)) {
+			return plainText(givenPoints);
+		}
+		const pointList = linePoints(givenPoints, momentKind), lastPoint = pointList.filter(isKnownPoint).at(-1);
+		if (!lastPoint) {
+			return "";
+		}
+		const { plotNode, leastValue, greatestValue, markPoint } = linePlot(pointList);
+		const endsText = (endValues, fieldData) => [...new Set(endValues)].map((endValue) => el("span", null, valueNode(endValue, fieldData)).textContent).join(" – ");
+		markPoint(lastPoint);
+		plotNode.title = `${endsText([pointList[0].pointMoment, pointList.at(-1).pointMoment], { kind: momentKind })}: ${endsText([leastValue, greatestValue], amountField)}`;
+		plotNode.setAttribute("role", "img");
+		plotNode.setAttribute("aria-label", plotNode.title);
+		return el("value-line", null, plotNode, el("span", null, valueNode(lastPoint.pointValue, amountField)));
 	},
 	flag: (isSet, fieldData) => isSet.until ? el("value-flag", null, valueNode(momentDate(isSet.until) > Date.now(), { ...fieldData, hasEnd: false }), momentNode(isSet.until)) : el("input", { type: "checkbox", disabled: true, checked: isSet === true, "aria-label": fieldData.label ?? fieldData.name }),
 	choice: choiceText,

@@ -1,38 +1,17 @@
 // A small line of one measure over time. See docs/blocks.md, "A line over time".
 
+import { isKnownPoint, linePlot, linePoints } from "../mlt261/line-plot.js";
 import { el, replaceChildren } from "../mlt261/markup.js";
-import { momentDate, valueNode } from "../mlt261/values.js";
-
-const SVG_SPACE = "http://www.w3.org/2000/svg";
+import { valueNode } from "../mlt261/values.js";
 
 export function timeLineNodes({ points: givenPoints, of: momentKind = "day", measure: amountField = {}, label: lineLabel }) {
-	const pointList = givenPoints.map(({ moment: pointMoment, value: pointValue }) => ({ pointMoment, pointValue, pointTime: momentKind === "day" ? Date.parse(pointMoment) : momentDate(pointMoment).getTime() })).sort((onePoint, otherPoint) => onePoint.pointTime - otherPoint.pointTime);
-	const knownPoints = pointList.filter(({ pointValue }) => pointValue !== null && pointValue !== undefined);
+	const pointList = linePoints(givenPoints, momentKind), knownPoints = pointList.filter(isKnownPoint);
 	if (knownPoints.length === 0) {
 		return el("line-none");
 	}
-	const knownValues = knownPoints.map(({ pointValue }) => pointValue), leastValue = Math.min(...knownValues), greatestValue = Math.max(...knownValues), firstTime = pointList[0].pointTime, timeLength = pointList.at(-1).pointTime - firstTime;
-	let pathText = "", segmentLength = 0;
-	for (const linePoint of [...pointList, { pointValue: null }]) {
-		if (linePoint.pointValue === null || linePoint.pointValue === undefined) {
-			// a point alone between two gaps is closed, so that it is drawn as a dot
-			pathText += segmentLength === 1 ? "Z" : "";
-			segmentLength = 0;
-			continue;
-		}
-		linePoint.placeAcross = timeLength > 0 ? Number(((linePoint.pointTime - firstTime) / timeLength * 100).toFixed(3)) : 50;
-		linePoint.placeDown = greatestValue > leastValue ? Number(((greatestValue - linePoint.pointValue) / (greatestValue - leastValue) * 100).toFixed(3)) : 50;
-		pathText += `${segmentLength === 0 ? "M" : "L"}${linePoint.placeAcross} ${linePoint.placeDown}`;
-		segmentLength += 1;
-	}
-	const pathNode = document.createElementNS(SVG_SPACE, "path"), drawingNode = document.createElementNS(SVG_SPACE, "svg");
-	pathNode.setAttribute("d", pathText);
-	drawingNode.setAttribute("viewBox", "0 0 100 100");
-	drawingNode.setAttribute("preserveAspectRatio", "none");
-	drawingNode.setAttribute("aria-hidden", "true");
-	drawingNode.append(pathNode);
+	const { plotNode, markPoint } = linePlot(pointList, { tabindex: "0", role: "group", "aria-label": lineLabel });
 	const momentOf = ({ pointMoment }) => valueNode(pointMoment, { kind: momentKind }), lastIndex = knownPoints.length - 1;
-	const markNode = el("i"), momentNode = el("line-moment"), amountNode = el("line-value"), plotNode = el("line-plot", { tabindex: "0", role: "group", "aria-label": lineLabel }, drawingNode, markNode);
+	const momentNode = el("line-moment"), amountNode = el("line-value");
 	let shownIndex = -1;
 	const showPoint = (pointIndex) => {
 		if (pointIndex === shownIndex) {
@@ -42,8 +21,7 @@ export function timeLineNodes({ points: givenPoints, of: momentKind = "day", mea
 		const shownPoint = knownPoints[pointIndex];
 		replaceChildren(momentNode, momentOf(shownPoint));
 		replaceChildren(amountNode, valueNode(shownPoint.pointValue, amountField));
-		markNode.style.insetInlineStart = `${shownPoint.placeAcross}%`;
-		markNode.style.insetBlockStart = `${shownPoint.placeDown}%`;
+		markPoint(shownPoint);
 	};
 	plotNode.addEventListener("pointermove", ({ clientX: pointerPlace }) => {
 		const plotBox = plotNode.getBoundingClientRect(), placeAcross = (pointerPlace - plotBox.left) / plotBox.width * 100;

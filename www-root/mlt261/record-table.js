@@ -2,6 +2,7 @@
 
 import { buttonNode } from "./buttons.js";
 import { clearNode } from "./clear.js";
+import { isKnownPoint, linePoints } from "./line-plot.js";
 import { el, raiseState, replaceChildren, setText } from "./markup.js";
 import { syncList } from "./sync-list.js";
 import { momentDate, optionId, optionName, valueNode } from "./values.js";
@@ -210,6 +211,7 @@ export class RecordTable {
 					return { rowData, sortValue: cellValue === null || cellValue === undefined || cellValue === "" ? null
 						: orderOptions ? nameById.get(optionId(cellValue)) ?? optionName(cellValue)
 						: orderKind === "moment" || orderKind === "elapsed" || typeof cellValue.time === "number" ? momentDate(cellValue).getTime()
+						: orderKind === "line" && Array.isArray(cellValue) ? linePoints(cellValue, orderColumn.of).filter(isKnownPoint).at(-1)?.pointValue ?? null
 						: typeof cellValue === "object" ? cellValue.amount ?? cellValue.done ?? optionName(cellValue)
 						: typeof cellValue === "string" ? cellValue : Number(cellValue) };
 				}).sort(({ sortValue: oneValue }, { sortValue: otherValue }) => oneValue === null || otherValue === null ? (oneValue === null) - (otherValue === null)

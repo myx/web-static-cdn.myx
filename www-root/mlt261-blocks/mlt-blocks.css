@@ -323,41 +323,6 @@
 		font-weight: 600;
 	}
 
-	/* room for the mark at the ends and at the top. A line goes from left to right in every language, as its places are counted */
-	line-plot {
-		position: relative;
-		display: block;
-		block-size: 3em;
-		margin: .5em;
-		direction: ltr;
-		touch-action: pan-y;
-	}
-
-	line-plot > svg {
-		display: block;
-		inline-size: 100%;
-		block-size: 100%;
-		overflow: visible;
-	}
-
-	line-plot path {
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 2px;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-		vector-effect: non-scaling-stroke;
-	}
-
-	line-plot > i {
-		position: absolute;
-		inline-size: 8px;
-		block-size: 8px;
-		margin: -4px;
-		border-radius: 50%;
-		pointer-events: none;
-	}
-
 	line-edges {
 		display: flex;
 		justify-content: space-between;
