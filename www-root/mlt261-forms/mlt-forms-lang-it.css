@@ -10,6 +10,7 @@
 	form-error.high::after { content: "È troppo grande."; }
 	form-error.order::after { content: "La fine precede l'inizio."; }
 	form-error.past::after { content: "È già passato."; }
+	form-error.gone::after { content: "Non esiste più."; }
 	form-error.inside::after { content: "Controlla i campi segnati."; }
 
 	form-review label.label-word::before { content: "Per continuare, scrivi:"; }

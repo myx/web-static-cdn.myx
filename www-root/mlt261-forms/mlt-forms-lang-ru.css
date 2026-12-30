@@ -10,6 +10,7 @@
 	form-error.high::after { content: "Слишком много."; }
 	form-error.order::after { content: "Конец раньше начала."; }
 	form-error.past::after { content: "Это уже прошло."; }
+	form-error.gone::after { content: "Этого больше нет."; }
 	form-error.inside::after { content: "Проверьте отмеченные поля."; }
 
 	form-review label.label-word::before { content: "Чтобы продолжить, введите:"; }

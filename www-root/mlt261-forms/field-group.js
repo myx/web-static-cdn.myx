@@ -18,7 +18,7 @@ export class FieldGroup {
 
 	#fieldEntries = new Map();
 
-	/** `formTools` holds `controls`, `records`, `find` and `blocks` of the form. `startValues` go before the defaults of the fields. */
+	/** `formTools` holds `controls`, `records`, `find`, `findChosen` and `blocks` of the form. `startValues` go before the defaults of the fields. */
 	constructor(fieldList, formTools, startValues = {}) {
 		const takenFields = [...fieldList];
 		for (const [fieldIndex, fieldData] of takenFields.entries()) {
@@ -96,6 +96,11 @@ export class FieldGroup {
 			}
 			this.#markField(fieldData.name, "");
 			this.#showFields();
+		});
+		// a control that learns later that its value is wrong
+		rowNode.addEventListener("control-fault", (faultEvent) => {
+			faultEvent.stopPropagation();
+			this.#markField(fieldData.name, fieldControl.fault());
 		});
 		this.nodes.set(fieldData.name, rowNode);
 		return errorNode;

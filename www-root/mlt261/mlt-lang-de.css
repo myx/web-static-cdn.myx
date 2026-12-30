@@ -101,6 +101,9 @@
 	button.button-calendar-on::after { content: "Später"; }
 	calendar-views > .view-day::after { content: "Tag"; }
 	calendar-views > .view-week::after { content: "Woche"; }
+	calendar-views > .view-month::after { content: "Monat"; }
+	calendar-none::before { content: "Hier ist nichts"; }
+	.calendar-more > span::after { content: " weitere"; }
 	calendar-views > .view-list::after { content: "Liste"; }
 	[data-when="past"] entry-when::before { content: "Vorbei"; }
 	[data-when="now"] entry-when::before { content: "Jetzt"; }

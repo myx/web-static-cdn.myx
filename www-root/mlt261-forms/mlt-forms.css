@@ -271,7 +271,7 @@
 		padding-block: calc(var(--lt-gap) / 2);
 	}
 
-	search-none.fault {
+	search-none:is(.fault, .more) {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;

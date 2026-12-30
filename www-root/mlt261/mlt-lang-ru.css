@@ -101,6 +101,9 @@
 	button.button-calendar-on::after { content: "Позже"; }
 	calendar-views > .view-day::after { content: "День"; }
 	calendar-views > .view-week::after { content: "Неделя"; }
+	calendar-views > .view-month::after { content: "Месяц"; }
+	calendar-none::before { content: "Здесь ничего нет"; }
+	.calendar-more > span::after { content: " ещё"; }
 	calendar-views > .view-list::after { content: "Список"; }
 	[data-when="past"] entry-when::before { content: "Прошло"; }
 	[data-when="now"] entry-when::before { content: "Сейчас"; }

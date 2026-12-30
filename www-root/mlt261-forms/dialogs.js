@@ -171,7 +171,7 @@ class ScreenDialog extends ScreenModal {
 	}
 }
 
-/** The basic dialogs for `addDialogs` of a plane. `formOptions` are those of a form that hold for each: `controls`, `records` and `find`. */
+/** The basic dialogs for `addDialogs` of a plane. `formOptions` are those of a form that hold for each: `controls`, `records`, `find` and `findChosen`. */
 export const basicDialogs = (formOptions = {}) => Object.fromEntries(Object.entries(BASIC_DIALOGS).map(([dialogId, dialogRow]) => [dialogId, (dialogPlane, dialogData) =>
 	dialogPlane.enter(new ScreenDialog(dialogPlane.templates, dialogId, dialogRow, dialogData, formOptions)).answer
 ]));

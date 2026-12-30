@@ -42,10 +42,11 @@ export class Form {
 	 * `plan(planName, formValues)` gives what to show before a command that names a plan: an element or a list, or a promise of it.
 	 * `values` start the fields, as those of an earlier run. `templates` is a TemplateSet: `form-<id>` in it replaces the layout.
 	 * `controls` is `{ byName, byKind }`, and `records(collectionName)` gives the options of a field of the kind `record`.
-	 * `find(fieldData, findText)` asks the service for the options of a field with `isRemote`, and gives a promise of them, or of `{ rows, hasMore }`.
+	 * `find(fieldData, findText)` asks the service for the options of a field with `isRemote`, and gives a promise of them, or of `{ rows, hasMore }`. A third argument `{ from }` counts the rows read so far.
+	 * `findChosen(fieldData, chosenIds)` gives a promise of the options of these IDs, for chosen ones that came with no name. One it leaves out is there no more.
 	 * `blocks(fieldData)` gives what a field of the kind `block` shows: an element or a list, or a promise of it.
 	 */
-	constructor(givenData, { send: sendValues, plan: askPlan, values: startValues = {}, templates: templateSet = null, controls: ownControls = {}, records: readRecords = () => [], find: findOptions, blocks: readBlocks }) {
+	constructor(givenData, { send: sendValues, plan: askPlan, values: startValues = {}, templates: templateSet = null, controls: ownControls = {}, records: readRecords = () => [], find: findOptions, findChosen: findChosenOptions, blocks: readBlocks }) {
 		const formData = { ...formOf(givenData.id), ...givenData };
 		if (!formData.fields) {
 			throw new Error(`mlt: no form '${formData.id}', and it brings no fields`);
@@ -53,7 +54,7 @@ export class Form {
 		this.#sendValues = sendValues;
 		this.#askPlan = askPlan;
 		this.#commandList = (formData.commands ?? ["confirm"]).map((commandData) => typeof commandData === "string" ? { name: commandData } : commandData);
-		this.#fieldGroup = new FieldGroup(formData.fields, { controls: ownControls, records: readRecords, find: findOptions, blocks: readBlocks }, startValues);
+		this.#fieldGroup = new FieldGroup(formData.fields, { controls: ownControls, records: readRecords, find: findOptions, findChosen: findChosenOptions, blocks: readBlocks }, startValues);
 		const commandNodes = this.#commandList.map((commandData) =>
 			el("button", { type: "submit", value: commandData.name, "data-icon": commandData.icon ?? (commandData.label ? null : buttonIcon(commandData.name)), class: [commandData.label ? "" : `button-${commandData.name}`, commandData.isDanger ? "danger" : ""].filter(Boolean).join(" ") || null }, commandData.label));
 		const freeNodes = new Map([

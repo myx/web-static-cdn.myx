@@ -858,7 +858,7 @@
 		display: flex;
 	}
 
-	calendar-views[hidden] {
+	calendar-views > [hidden], calendar-none[hidden] {
 		display: none;
 	}
 
@@ -879,7 +879,7 @@
 		border-collapse: collapse;
 	}
 
-	calendar-sheet tr > :first-child {
+	calendar-sheet > table:not(.calendar-month) tr > :first-child {
 		inline-size: 5em;
 		font-size: .85em;
 		white-space: nowrap;
@@ -891,6 +891,41 @@
 		vertical-align: top;
 		text-align: start;
 		font-weight: 400;
+	}
+
+	/* a list of a month has the days alone that hold something */
+	calendar-sheet[data-view="month"] > calendar-day:not(:has([data-minute])) {
+		display: none;
+	}
+
+	.calendar-month > thead th {
+		text-align: center;
+	}
+
+	.calendar-month > tbody td {
+		block-size: 6em;
+		border-inline: 1px solid var(--ui-line, currentColor);
+	}
+
+	.calendar-month [data-outside] {
+		background: color-mix(in srgb, currentColor 8%, transparent);
+	}
+
+	.calendar-date, .calendar-more {
+		min-block-size: max(1.8em, var(--lt-clickable-sz));
+		min-inline-size: max(1.8em, var(--lt-clickable-sz));
+		padding-inline: .3em;
+		text-align: start;
+		cursor: pointer;
+	}
+
+	.calendar-more {
+		inline-size: 100%;
+	}
+
+	calendar-none {
+		display: block;
+		padding: var(--lt-gap);
 	}
 
 	calendar-sheet th > button {
@@ -949,6 +984,16 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+
+	/* the count goes below a name that needs the whole line */
+	calendar-sheet td summary {
+		flex-wrap: wrap;
+	}
+
+	calendar-sheet td summary > b {
+		flex: 1 1 auto;
+		max-inline-size: 100%;
 	}
 
 	/* a column of a week is small, so an entry there has its name, its state and its time alone */

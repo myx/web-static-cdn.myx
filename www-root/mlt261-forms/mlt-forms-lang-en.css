@@ -10,6 +10,7 @@
 	form-error.high::after { content: "This is too large."; }
 	form-error.order::after { content: "The end is before the beginning."; }
 	form-error.past::after { content: "This is over already."; }
+	form-error.gone::after { content: "This is not there any more."; }
 	form-error.inside::after { content: "Look at the marked fields."; }
 
 	form-review label.label-word::before { content: "To go on, type:"; }
