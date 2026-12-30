@@ -184,7 +184,7 @@ export class MenuStack {
 			"aria-haspopup": entryData.isAsking && !entryData.refusal ? "dialog" : null,
 			role: entryData.isChosen === undefined ? null : "radio",
 			"aria-checked": entryData.isChosen === undefined ? null : String(entryData.isChosen)
-		}, entryData.label ? el("menu-label", null, entryData.label) : null, entryData.isAsking ? el("menu-asks", null, "…") : null, entryData.value ? el("menu-value", null, entryData.value) : null, entryData.refusal ? el("menu-refusal", null, entryData.refusal) : null, entryData.entries === undefined ? null : el("menu-arrow"));
+		}, entryData.isAsking ? el("menu-words", null, el("menu-label", labelProps(entryData), entryData.label ?? null), el("menu-asks", null, "…")) : entryData.label ? el("menu-label", null, entryData.label) : null, entryData.value ? el("menu-value", null, entryData.value) : null, entryData.refusal ? el("menu-refusal", null, entryData.refusal) : null, entryData.entries === undefined ? null : el("menu-arrow"));
 		if (entryData.entries === undefined) {
 			return buttonNode;
 		}

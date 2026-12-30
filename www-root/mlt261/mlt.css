@@ -141,6 +141,7 @@
 
 	plane {
 		container: plane / inline-size;
+		--lt-line-room: 0px;
 		--lt-line-way: 1;
 		--lt-safe-start: var(--lt-safe-left);
 		--lt-safe-end: var(--lt-safe-right);
@@ -172,7 +173,7 @@
 
 	screen, modal-screen {
 		position: absolute;
-		inset: 0;
+		inset: 0 0 var(--lt-line-room);
 		z-index: 2;
 
 		display: flex;
@@ -2297,24 +2298,38 @@
 		opacity: .55;
 	}
 
-	/* the lost connection, over the head of the screen and nothing below it */
+	/* the lost connection, at the foot: the screen ends above it, so it covers nothing */
 	net-line {
 		position: absolute;
-		inset: 0 0 auto;
+		inset-block: auto 0;
+		inset-inline: calc(var(--lt-right-context-sz) * var(--lt-pane-start)) calc(var(--lt-right-context-sz) * (1 - var(--lt-pane-start)));
 		z-index: 900;
 		display: none;
 		align-items: center;
 		justify-content: center;
 		gap: .8em;
-		block-size: calc(var(--lt-head-height) + var(--lt-safe-top));
-		padding: var(--lt-safe-top) .8em 0;
+		block-size: var(--lt-line-room);
+		padding: 0 .8em var(--lt-safe-bottom);
 		font-size: 0.5rem;
 		line-height: 1.1;
 		text-align: center;
 	}
 
-	plane:is([data-net="offline"], [data-net="connecting"]):not(:has(> screen:is(.offline, .connecting):not(.ui-disappear, .ui-hide))) > net-line.connection {
-		display: flex;
+	plane:is([data-net="offline"], [data-net="connecting"]):not(:has(> screen:is(.offline, .connecting):not(.ui-disappear, .ui-hide))) {
+		--lt-line-room: calc(1.4rem + var(--lt-safe-bottom));
+
+		> net-line.connection {
+			display: flex;
+		}
+
+		> screen {
+			--lt-safe-bottom: 0px;
+		}
+	}
+
+	/* an open pane that lies over the page lies over the line too */
+	context-screen.-lt-open ~ net-line {
+		z-index: 680;
 	}
 
 	net-line > button {
@@ -2330,7 +2345,7 @@
 
 	plane-note {
 		position: absolute;
-		inset: auto 0 1.5em;
+		inset: auto 0 calc(1.5em + var(--lt-line-room));
 		z-index: 900;
 		display: flex;
 		gap: .5em;
@@ -2402,7 +2417,7 @@
 	}
 
 	/* A pane that may lie over the page: it keeps its width while it moves, and the page keeps its place. */
-	plane[data-context-over] > screen {
+	plane[data-context-over] > :is(screen, net-line) {
 		--lt-right-context-sz: 0px;
 		--lt-pane-open: 0;
 	}
@@ -2432,7 +2447,7 @@
 
 	/* where there is room for both, the pane always stands beside the page */
 	@container plane (inline-size >= 800px) {
-		plane[data-context-over="narrow"] > screen {
+		plane[data-context-over="narrow"] > :is(screen, net-line) {
 			--lt-right-context-sz: var(--lt-pane-size);
 			--lt-pane-open: 1;
 		}
@@ -2593,19 +2608,18 @@
 	}
 
 	/* the value stands right after the word, and the arrow at the end */
-	menu-section button::after, menu-label, menu-value {
+	menu-section button::after, menu-label, menu-words, menu-value {
 		flex: 0 1 auto;
 		overflow-wrap: break-word;
 	}
 
-	menu-asks, menu-value {
+	menu-value {
 		order: 1;
 	}
 
-	/* the word of an entry may stand in ::after, so its dots come after it by order and close up the gap */
-	menu-asks {
-		flex: none;
-		margin-inline-start: calc(var(--lt-gap) * -1.5);
+	/* the word stands in menu-words there, so that the dots run on after its last letter */
+	button:has(> menu-words)::after, menu-words > .menu-word::before {
+		display: none;
 	}
 
 	/* the reason stands under the word, over the whole width */
