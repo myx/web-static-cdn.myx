@@ -34,6 +34,12 @@ export function problemNode({ name: shownName, level: givenLevel, cause: causeTe
 export const emptyNode = ({ icon: iconName, name: shownName, text: placeText }, ...actNodes) => el("empty-place", { "data-i": iconName },
 	el("b", null, shownName), placeText && el("empty-text", null, placeText), actNodes.length > 0 && el("problem-acts", null, ...actNodes));
 
+/** The line of places from the outermost to the one that is shown, which is the last and cannot be pressed. */
+export const pathNode = (pathLabel, placeList) => el("nav", { class: "path-line", "aria-label": pathLabel }, el("ol", null, ...placeList.map(({ name: placeName, icon: iconName, command: commandName, argument: commandArgument }, placeIndex) =>
+	el("li", null, placeIndex === placeList.length - 1
+		? el("b", { "aria-current": "page", "data-i": iconName }, placeName)
+		: el("button", { type: "button", "mlt-click": commandName, "data-arg": commandArgument, "data-i": iconName }, placeName)))));
+
 /** One step of `ol.steps`: `{ name, state, hint, moment }`. */
 export function stepNode({ name: stepName, state: givenState, hint: stepHint, moment: stepMoment }) {
 	const stepState = Object.hasOwn(STEP_ICONS, givenState) ? givenState : "to-do";

@@ -33,7 +33,7 @@ export { clearNode } from "./clear.js";
 export { copyNode } from "./copy.js";
 export { pictureNode } from "./picture.js";
 export { shapeNode } from "./shape.js";
-export { emptyNode, itemNode, problemNode, stepNode, openEntries } from "./items.js";
+export { emptyNode, itemNode, pathNode, problemNode, stepNode, openEntries } from "./items.js";
 export { menuButton, openPanel } from "./panel.js";
 export { PanelBoard, panelNode } from "./board.js";
 export { frameNode } from "./frame.js";

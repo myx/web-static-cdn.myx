@@ -1252,6 +1252,47 @@
 		display: none;
 	}
 
+	.path-line > ol {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.path-line > ol > li {
+		display: flex;
+		align-items: center;
+		min-inline-size: 0;
+	}
+
+	.path-line > ol > li:not(:last-child)::after {
+		content: "/";
+		content: "/" / "";
+		padding-inline: .2em;
+		opacity: .6;
+	}
+
+	.path-line :is(button, b) {
+		display: flex;
+		align-items: center;
+		gap: .4em;
+		min-inline-size: 0;
+		min-block-size: 2.4em;
+		padding: 0 .3em;
+		border: 0;
+		color: inherit;
+		background: none;
+		text-align: start;
+		overflow-wrap: anywhere;
+	}
+
+	.path-line button {
+		text-decoration: underline;
+		text-underline-offset: .2em;
+	}
+
 	/* it keeps its room before it is seen */
 	wait-shape {
 		grid-column: 1 / -1;
