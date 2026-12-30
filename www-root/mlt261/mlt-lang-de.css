@@ -77,6 +77,7 @@
 
 	/* commands: the words stand in ::after, because ::before holds the picture */
 	button.button-copy::after { content: "Kopieren"; }
+	button.button-help::after { content: "Hilfe"; }
 	button.button-close::after { content: "Schließen"; }
 	button.picture-open::after { content: "Groß zeigen"; }
 	button.button-cancel::after { content: "Abbrechen"; }

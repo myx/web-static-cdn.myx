@@ -654,9 +654,10 @@
 		align-items: center;
 		justify-content: center;
 		gap: .5em;
+		text-decoration: none;
 	}
 
-	view-commands > button {
+	view-commands > :is(button, a) {
 		min-block-size: var(--lt-clickable-sz);
 		min-inline-size: var(--lt-clickable-sz);
 		padding: 0 0.6em;
@@ -865,8 +866,21 @@
 		display: none;
 	}
 
+	/* beside the title of what it explains */
+	.button-help {
+		display: inline-grid;
+		place-content: center;
+		justify-self: start;
+		min-inline-size: 2em;
+		min-block-size: 2em;
+		margin-inline-start: .2em;
+		padding: 0;
+		font-size: inherit;
+		vertical-align: middle;
+	}
+
 	/* the words are to hear */
-	:is(label.pick-all, .button-turn-order, .row-menu > button[data-i])::after {
+	:is(label.pick-all, .button-turn-order, .button-help, .row-menu > button[data-i])::after {
 		font-size: 0;
 	}
 
