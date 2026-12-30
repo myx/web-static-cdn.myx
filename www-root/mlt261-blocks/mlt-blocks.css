@@ -464,6 +464,23 @@
 		display: block;
 	}
 
+	/* it stays in view, so the next place that goes is one press away */
+	compare-head {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 1;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: calc(var(--lt-gap) / 2) var(--lt-gap);
+		padding-block: calc(var(--lt-gap) / 2);
+	}
+
+	text-compare tr[aria-current] del {
+		outline: 2px solid;
+		outline-offset: -2px;
+	}
+
 	text-compare > table {
 		inline-size: 100%;
 		table-layout: fixed;

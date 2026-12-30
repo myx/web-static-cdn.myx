@@ -1,5 +1,6 @@
 // Two texts compared, line beside line. See docs/blocks.md, "Two texts compared".
 
+import { buttonNode } from "../mlt261/buttons.js";
 import { el } from "../mlt261/markup.js";
 
 // with more changes than this between two like ends, what lies between them counts as wholly another
@@ -74,14 +75,14 @@ function markedLines(beforeText, afterText) {
 	});
 }
 
-/** `before` and `after` side by side, with `around` lines that are the same about each change. The others fold. */
+/** `before` and `after` side by side, with `around` lines that are the same about each change. The others fold. The head counts the lines that go and come, and leads to each place where lines go. */
 export function compareNodes({ before: beforeText, after: afterText, beforeName, afterName, around: aroundCount = 3 }) {
 	const beforeLines = textLines(beforeText), afterLines = textLines(afterText);
 	if ((beforeText ?? "") === (afterText ?? "")) {
 		return el("p", { class: "compare-same" });
 	}
-	const rowParts = [], sameRows = [];
-	let beforeShown = 0, afterShown = 0;
+	const rowParts = [], sameRows = [], goneRows = [];
+	let beforeShown = 0, afterShown = 0, goneCount = 0, newCount = 0;
 	const lineRow = (changeWord, beforeIndex, afterIndex, beforeNode, afterNode) => el("tr", { "data-change": changeWord },
 		el("td", { class: "line-number" }, beforeNode && String(beforeIndex + 1)), el("td", { class: "line-before" }, beforeNode),
 		el("td", { class: "line-number" }, afterNode && String(afterIndex + 1)), el("td", { class: "line-after" }, afterNode));
@@ -112,6 +113,9 @@ export function compareNodes({ before: beforeText, after: afterText, beforeName,
 				changedRows.push(lineRow(hasGone && hasNew ? "changed" : hasGone ? "gone" : "new", beforeShown + lineIndex, afterShown + lineIndex, hasGone && el("del", null, ...goneNodes), hasNew && el("ins", null, ...newNodes)));
 			}
 			rowParts.push(el("tbody", null, ...changedRows));
+			goneLines.length > 0 && goneRows.push(changedRows[0]);
+			goneCount += goneLines.length;
+			newCount += newLines.length;
 		}
 		if (beforeIndex < beforeLines.length) {
 			sameRows.push(lineRow(null, beforeIndex, afterIndex, el("span", null, beforeLines[beforeIndex]), el("span", null, beforeLines[beforeIndex])));
@@ -120,7 +124,18 @@ export function compareNodes({ before: beforeText, after: afterText, beforeName,
 		afterShown = afterIndex + 1;
 	}
 	closeSame(true);
-	return el("text-compare", null, el("table", null,
+	const jumpButton = buttonNode("next-gone", null, { look: "command" }), placeNode = el("output");
+	let currentPlace = -1;
+	jumpButton.addEventListener("click", () => {
+		goneRows[currentPlace]?.removeAttribute("aria-current");
+		currentPlace = (currentPlace + 1) % goneRows.length;
+		goneRows[currentPlace].setAttribute("aria-current", "true");
+		goneRows[currentPlace].scrollIntoView({ block: "center" });
+		placeNode.textContent = `${currentPlace + 1} / ${goneRows.length}`;
+	});
+	return el("text-compare", null, el("compare-head", null,
+		el("compare-count", { class: "count-gone", "data-count": String(goneCount) }), el("compare-count", { class: "count-new", "data-count": String(newCount) }),
+		goneRows.length > 0 && [jumpButton, placeNode]), el("table", null,
 		el("colgroup", null, el("col", { class: "line-number" }), el("col"), el("col", { class: "line-number" }), el("col")),
 		(beforeName || afterName) && el("thead", null, el("tr", null, el("th", { colspan: "2", scope: "colgroup" }, beforeName), el("th", { colspan: "2", scope: "colgroup" }, afterName))),
 		...rowParts));

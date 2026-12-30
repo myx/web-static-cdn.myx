@@ -54,12 +54,22 @@
 	step-state.step-now::after { content: "Now"; }
 	step-state.step-failed::after { content: "Failed"; }
 	step-state.step-to-do::after { content: "To do"; }
+	step-state.step-skipped::after { content: "Left out"; }
+	.state[data-state="check-well"]::after { content: "Well"; }
+	.state[data-state="check-warning"]::after { content: "Warning"; }
+	.state[data-state="check-failed"]::after { content: "Failed"; }
+	.state[data-state="check-unknown"]::after { content: "Unknown"; }
+	check-age::before { content: "Checked "; }
+	check-age::after { content: " ago"; }
 	:is(.tile, pane-block) > b:empty::after { content: "No name"; }
 	or-line > b::after { content: "or"; }
 	summary.more-items::after { content: "More"; }
 	summary.more-detail::after { content: "Details"; }
 	summary.all-fields::after { content: "All fields"; }
 	button.same-lines::after { content: attr(data-count) " lines are the same"; }
+	compare-count.count-gone::after { content: "Removed: " attr(data-count); }
+	compare-count.count-new::after { content: "New: " attr(data-count); }
+	button.button-next-gone::after { content: "Next removed"; }
 	p.compare-same::after { content: "The two are the same."; }
 	value-copy.copied::after { content: "Copied"; }
 	value-copy.blocked::after { content: "The browser opened no tab, so the address is copied."; }

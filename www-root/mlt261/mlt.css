@@ -2216,6 +2216,18 @@
 		border-radius: 1em;
 	}
 
+	.state[data-i] {
+		display: inline-flex;
+		align-items: center;
+		gap: .3em;
+	}
+
+	/* a check with no result is an empty place, so it never passes for one that went well */
+	.state[data-state="check-unknown"] {
+		outline: 1px dashed;
+		outline-offset: -1px;
+	}
+
 	/* a state that the language has no words for is named by itself */
 	.state[data-state]:empty::after {
 		content: attr(data-state);
@@ -2247,13 +2259,28 @@
 		font-weight: 600;
 	}
 
+	.steps > li.skipped > b {
+		text-decoration: line-through;
+	}
+
 	.steps > li > :is(time, small) {
 		font-size: .8em;
 		opacity: .8;
 	}
 
-	.steps > li > small {
+	.steps > li > :is(small, step-reason, .step-parts) {
 		grid-column: 2 / -1;
+	}
+
+	/* a reason may be the last lines of an output */
+	step-reason {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+
+	.step-parts {
+		gap: .2em;
+		padding-block: .2em;
 	}
 
 	/* the picture is to see, the word is to hear */

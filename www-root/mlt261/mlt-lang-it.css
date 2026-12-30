@@ -54,12 +54,22 @@
 	step-state.step-now::after { content: "Adesso"; }
 	step-state.step-failed::after { content: "Non riuscito"; }
 	step-state.step-to-do::after { content: "Da fare"; }
+	step-state.step-skipped::after { content: "Saltato"; }
+	.state[data-state="check-well"]::after { content: "In ordine"; }
+	.state[data-state="check-warning"]::after { content: "Avviso"; }
+	.state[data-state="check-failed"]::after { content: "Fallito"; }
+	.state[data-state="check-unknown"]::after { content: "Sconosciuto"; }
+	check-age::before { content: "Controllato "; }
+	check-age::after { content: " fa"; }
 	:is(.tile, pane-block) > b:empty::after { content: "Senza nome"; }
 	or-line > b::after { content: "o"; }
 	summary.more-items::after { content: "Altro"; }
 	summary.more-detail::after { content: "Dettagli"; }
 	summary.all-fields::after { content: "Tutti i campi"; }
 	button.same-lines::after { content: attr(data-count) " righe uguali"; }
+	compare-count.count-gone::after { content: "Tolte: " attr(data-count); }
+	compare-count.count-new::after { content: "Nuove: " attr(data-count); }
+	button.button-next-gone::after { content: "Prossima tolta"; }
 	p.compare-same::after { content: "I due testi sono uguali."; }
 	value-copy.copied::after { content: "Copiato"; }
 	value-copy.blocked::after { content: "Il browser non ha aperto la scheda, quindi l'indirizzo è stato copiato."; }

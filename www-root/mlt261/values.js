@@ -283,8 +283,8 @@ const VALUE_WRITERS = {
 		countTimer ??= setInterval(countOn, 1000);
 		return timeNode;
 	},
-	/** The mark of a state. Its words come from the stylesheet of the language. */
-	state: (stateValue) => el("i", { class: "state", "data-state": stateValue }),
+	/** The mark of a state. Its words come from the stylesheet of the language. That of a check has a picture too, so none is told by its colour alone. */
+	state: (stateValue) => el("i", { class: "state", "data-state": stateValue, "data-i": { "check-well": "check", "check-warning": "warn", "check-failed": "close", "check-unknown": "question" }[stateValue] }),
 	password: () => "••••••"
 };
 

@@ -54,12 +54,22 @@
 	step-state.step-now::after { content: "Jetzt"; }
 	step-state.step-failed::after { content: "Fehlgeschlagen"; }
 	step-state.step-to-do::after { content: "Offen"; }
+	step-state.step-skipped::after { content: "Ausgelassen"; }
+	.state[data-state="check-well"]::after { content: "In Ordnung"; }
+	.state[data-state="check-warning"]::after { content: "Warnung"; }
+	.state[data-state="check-failed"]::after { content: "Fehlgeschlagen"; }
+	.state[data-state="check-unknown"]::after { content: "Unbekannt"; }
+	check-age::before { content: "Vor "; }
+	check-age::after { content: " geprüft"; }
 	:is(.tile, pane-block) > b:empty::after { content: "Ohne Namen"; }
 	or-line > b::after { content: "oder"; }
 	summary.more-items::after { content: "Mehr"; }
 	summary.more-detail::after { content: "Einzelheiten"; }
 	summary.all-fields::after { content: "Alle Felder"; }
 	button.same-lines::after { content: attr(data-count) " gleiche Zeilen"; }
+	compare-count.count-gone::after { content: "Entfernt: " attr(data-count); }
+	compare-count.count-new::after { content: "Neu: " attr(data-count); }
+	button.button-next-gone::after { content: "Nächste entfernte"; }
 	p.compare-same::after { content: "Beide sind gleich."; }
 	value-copy.copied::after { content: "Kopiert"; }
 	value-copy.blocked::after { content: "Der Browser hat keinen Tab geöffnet, daher ist die Adresse kopiert."; }
