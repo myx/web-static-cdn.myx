@@ -1,5 +1,6 @@
 // The kinds of block a result is made of. Each function gets the block, its path and the tools of the application, and gives an element.
 
+import { commonHeads } from "../mlt261/common-heads.js";
 import { copyNode } from "../mlt261/copy.js";
 import { ItemCalendar } from "../mlt261/item-calendar.js";
 import { itemNode, stepNode } from "../mlt261/items.js";
@@ -138,17 +139,18 @@ export const BLOCK_KINDS = {
 
 	steps: (blockData) => el("ol", { class: "steps" }, ...blockData.items.map(stepNode)),
 
-	/** A column is a name, or a declaration as a form takes it. A row is a list of cells, or `{ cells, menu }`, where `cells` may name the columns. */
+	/** A column is a name, or a declaration as a form takes it. A row is a list of cells, or `{ cells, menu }`, where `cells` may name the columns. The cell of a column of the kind `command` is an item as in a menu. */
 	table(blockData, blockPath, blockTools) {
 		const menuNodes = blockData.rows.map((tableRow, rowIndex) => (tableRow.menu?.length ? blockTools.menuNode(`${blockPath}/${rowIndex}`, tableRow) : null)), hasMenus = menuNodes.some(Boolean), columnList = blockData.columns?.map((columnData) => typeof columnData === "object" ? columnData : { label: columnData });
 		// where the address of a column stands in its row
 		const addressPlaces = columnList?.map((columnData) => columnData.addressFrom ? columnList.findIndex((otherColumn) => otherColumn.name === columnData.addressFrom) : -1);
-		const drawCell = (cellValue, columnData, cellPath, linkAddress) => !columnData.hidden && el("td", { "data-column": fieldLabel(columnData), "data-kind": columnData.kind }, placedNode(cellValue, columnData, cellPath, blockTools, linkAddress));
+		const drawCell = (cellValue, columnData, cellPath, linkAddress) => !columnData.hidden && el("td", { "data-column": fieldLabel(columnData), "data-kind": columnData.kind }, columnData.kind === "command" ? cellValue && blockTools.itemNode(cellValue, cellPath) : placedNode(cellValue, columnData, cellPath, blockTools, linkAddress));
 		return el("block-table", null, el("table", null,
-			columnList && el("thead", null, el("tr", null, ...columnList.map((columnData) => !columnData.hidden && el("th", { "data-kind": columnData.kind, title: labelTitle(columnData) }, fieldLabel(columnData))), hasMenus && el("th"))),
+			columnList && el("thead", null, commonHeads(columnList.filter(({ hidden: isHidden }) => !isHidden), Number(Boolean(blockData.hasNumbers)), Number(hasMenus)),
+				el("tr", null, blockData.hasNumbers && el("td"), ...columnList.map((columnData) => !columnData.hidden && el("th", { "data-kind": columnData.kind, title: labelTitle(columnData) }, columnData.icon ? el("span", { "data-icon": columnData.icon }, fieldLabel(columnData)) : fieldLabel(columnData))), hasMenus && el("th"))),
 			el("tbody", null, ...blockData.rows.map((tableRow, rowIndex) => {
 				const rowCells = tableRow.cells ?? tableRow, cellValues = Array.isArray(rowCells) ? rowCells : columnList.map((columnData) => rowCells[columnData.name]);
-				return el("tr", null,
+				return el("tr", null, blockData.hasNumbers && el("td", { class: "row-number" }, String(rowIndex + 1)),
 					...cellValues.map((cellValue, cellIndex) => drawCell(cellValue, columnList?.[cellIndex] ?? {}, `${blockPath}/${rowIndex}/${cellIndex}`, cellValues[addressPlaces?.[cellIndex]])),
 					hasMenus && el("td", { class: "row-menu" }, menuNodes[rowIndex]));
 			}))));

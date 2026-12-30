@@ -77,7 +77,7 @@ function markedLines(beforeText, afterText) {
 /** `before` and `after` side by side, with `around` lines that are the same about each change. The others fold. */
 export function compareNodes({ before: beforeText, after: afterText, beforeName, afterName, around: aroundCount = 3 }) {
 	const beforeLines = textLines(beforeText), afterLines = textLines(afterText);
-	if (beforeText === afterText) {
+	if ((beforeText ?? "") === (afterText ?? "")) {
 		return el("p", { class: "compare-same" });
 	}
 	const rowParts = [], sameRows = [];

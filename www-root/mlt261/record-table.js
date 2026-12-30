@@ -2,6 +2,7 @@
 
 import { buttonNode } from "./buttons.js";
 import { clearNode } from "./clear.js";
+import { commonHeads } from "./common-heads.js";
 import { isKnownPoint, linePoints } from "./line-plot.js";
 import { el, raiseState, replaceChildren, setText } from "./markup.js";
 import { syncList } from "./sync-list.js";
@@ -15,6 +16,7 @@ export class RecordTable {
 	#readPage;
 	#menuNode;
 	#actNodes;
+	#hasNumbers;
 	#rowOrder;
 	#rowList = [];
 	#filterValues = new Map();
@@ -39,12 +41,13 @@ export class RecordTable {
 	#orderChoice;
 
 	/** The table comes into `hostNode`. `readPage({ order, filters, from, count })` answers `{ rows, hasMore, total }`. `command` is its name on the bus. */
-	constructor(hostNode, { label: tableLabel, command: commandName, columns: givenColumns, order: firstOrder = null, readPage = null, menuNode = null, actNodes = null }) {
+	constructor(hostNode, { label: tableLabel, command: commandName, columns: givenColumns, order: firstOrder = null, readPage = null, menuNode = null, actNodes = null, hasNumbers = false }) {
 		this.#columnList = givenColumns.filter(({ hidden: isHidden }) => !isHidden);
 		this.#rowOrder = firstOrder;
 		this.#readPage = readPage;
 		this.#menuNode = menuNode;
 		this.#actNodes = actNodes;
+		this.#hasNumbers = hasNumbers;
 		const sortColumns = this.#columnList.filter(({ canSort }) => canSort);
 		this.#orderChoice = el("select", { onChange: () => this.#orderBy({ by: this.#orderChoice.value, isDown: false }) }, ...sortColumns.map((columnData) => el("option", { value: columnData.name }, columnData.label ?? columnData.name)));
 		const turnButton = buttonNode("turn-order", null), clearButton = buttonNode("clear", null);
@@ -85,8 +88,12 @@ export class RecordTable {
 				sortColumns.length > 0 && el("record-order", null, el("label", { class: "label-order" }, this.#orderChoice), turnButton), this.#countNode),
 			this.#pickedBar,
 			el("record-rows", null, el("table", { "aria-label": tableLabel },
-				el("thead", null, el("tr", null, actNodes && el("td"), ...this.#columnList.map((columnData) => el("th", { scope: "col", "data-kind": columnData.kind },
-					columnData.canSort ? el("button", { type: "button", onClick: () => this.#orderBy({ by: columnData.name, isDown: this.#rowOrder?.by === columnData.name && !this.#rowOrder.isDown }) }, columnData.label ?? columnData.name) : columnData.label ?? columnData.name)), menuNode && el("td"))),
+				el("thead", null, commonHeads(this.#columnList, Number(Boolean(actNodes)) + Number(hasNumbers), Number(Boolean(menuNode))),
+					el("tr", null, actNodes && el("td"), hasNumbers && el("td"), ...this.#columnList.map((columnData) => {
+						const headLabel = columnData.label ?? columnData.name, headNode = columnData.icon ? el("span", { "data-icon": columnData.icon }, headLabel) : headLabel;
+						return el("th", { scope: "col", "data-kind": columnData.kind },
+							columnData.canSort ? el("button", { type: "button", onClick: () => this.#orderBy({ by: columnData.name, isDown: this.#rowOrder?.by === columnData.name && !this.#rowOrder.isDown }) }, headNode) : headNode);
+					}), menuNode && el("td"))),
 				this.#bodyNode)),
 			this.#noneNode, this.#moreButton);
 		if (commandName) {
@@ -218,21 +225,28 @@ export class RecordTable {
 					: turnedSign * (typeof oneValue === "number" && typeof otherValue === "number" ? oneValue - otherValue : textOrder.compare(oneValue, otherValue))).map(({ rowData }) => rowData);
 			}
 		}
-		[...this.#tableNode.querySelectorAll("th")].forEach((headNode, columnIndex) => {
+		[...this.#tableNode.querySelectorAll('th[scope="col"]')].forEach((headNode, columnIndex) => {
 			this.#rowOrder?.by === this.#columnList[columnIndex].name ? headNode.setAttribute("aria-sort", this.#rowOrder.isDown ? "descending" : "ascending") : headNode.removeAttribute("aria-sort");
 		});
 		this.#orderChoice.value = this.#rowOrder?.by ?? "";
+		const openIndex = this.#columnList.findIndex(({ actNode }) => !actNode);
 		syncList(this.#bodyNode, this.#shownRows, { stamp: JSON.stringify, build: (rowData) => {
 			const { id: rowId, cells: rowCells, isMarked, command: commandName, argument: commandArgument } = rowData, cellNodes = this.#columnList.map((columnData, columnIndex) => {
-				const shownValue = valueNode(rowCells[columnData.name], columnData);
-				return el("td", { "data-column": columnData.label ?? columnData.name, "data-kind": columnData.kind }, columnIndex === 0 && commandName ? el("button", { type: "button", "mlt-click": commandName, "data-arg": commandArgument }, shownValue) : shownValue);
+				const shownValue = columnData.actNode ? columnData.actNode(rowData) : valueNode(rowCells[columnData.name], columnData);
+				return el("td", { "data-column": columnData.label ?? columnData.name, "data-kind": columnData.kind }, columnIndex === openIndex && commandName ? el("button", { type: "button", "mlt-click": commandName, "data-arg": commandArgument }, shownValue) : shownValue);
 			});
 			return el("tr", { "data-row": rowId, "aria-current": isMarked && "true" },
-				this.#actNodes && el("td", { class: "row-pick" }, el("input", { type: "checkbox", "aria-label": cellNodes[0].textContent, onChange: ({ target: pickBox }) => {
+				this.#actNodes && el("td", { class: "row-pick" }, el("input", { type: "checkbox", "aria-label": cellNodes[openIndex]?.textContent, onChange: ({ target: pickBox }) => {
 					pickBox.checked ? this.#pickedIds.add(rowId) : this.#pickedIds.delete(rowId);
 					this.#showPicked();
-				} })), ...cellNodes, this.#menuNode && el("td", { class: "row-menu" }, this.#menuNode(rowData)));
+				} })), this.#hasNumbers && el("td", { class: "row-number" }), ...cellNodes, this.#menuNode && el("td", { class: "row-menu" }, this.#menuNode(rowData)));
 		} });
+		if (this.#hasNumbers) {
+			let rowNumber = 0;
+			for (const rowNode of this.#bodyNode.children) {
+				rowNode.inert || setText(rowNode.querySelector(".row-number"), rowNumber += 1);
+			}
+		}
 		const shownCount = this.#shownRows.length;
 		setText(this.#countNode, !this.#hasMore ? shownCount : this.#totalCount === undefined ? `${shownCount}+` : `${shownCount} / ${this.#totalCount}`);
 		this.#noneNode.hidden = shownCount > 0;

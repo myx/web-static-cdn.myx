@@ -903,7 +903,7 @@
 		text-align: end;
 	}
 
-	record-rows :is(th, td:not(.row-menu)) > button {
+	record-rows :is(th, td:not(.row-menu, [data-kind="command"])) > button {
 		padding: 0;
 		font: inherit;
 		color: inherit;
@@ -919,8 +919,34 @@
 		min-block-size: 2em;
 	}
 
-	record-rows td:not(.row-menu) > button {
+	record-rows td:not(.row-menu, [data-kind="command"]) > button {
 		text-decoration: underline;
+	}
+
+	/* a number of a place, in the narrowest column that holds it */
+	td.row-number {
+		inline-size: 1px;
+		font-variant-numeric: tabular-nums;
+		text-align: end;
+		opacity: .75;
+	}
+
+	td[data-kind="command"] > button {
+		min-block-size: 2em;
+		padding-inline: .6em;
+		border: 1px solid;
+		border-radius: var(--lt-radius);
+		cursor: pointer;
+	}
+
+	th > [data-icon], th > button > [data-icon] {
+		display: inline-flex;
+		align-items: center;
+		gap: .3em;
+	}
+
+	tr.common-heads > th {
+		text-align: center;
 	}
 
 	/* room for the arrow stands there in every head that orders, so no column moves at a press */
@@ -976,7 +1002,7 @@
 			opacity: .75;
 		}
 
-		record-rows td.row-menu:empty {
+		record-rows td:is(.row-menu, [data-kind="command"]):empty {
 			display: none;
 		}
 	}
