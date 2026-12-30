@@ -21,7 +21,7 @@
 	p.find-none::after { content: "Nessun risultato."; }
 	output-list.cut::before { content: "Le righe più vecchie non vengono conservate."; }
 	text-parts > nav::before { content: "Indice"; }
-	view-text.loading::after { content: "Caricamento…"; }
+	view-text.loading::after, wait-word::after { content: "Caricamento…"; }
 	view-text.javascript::after { content: "Questa applicazione richiede JavaScript."; }
 	view-text.unsupported::after { content: "Questo browser non è supportato."; }
 

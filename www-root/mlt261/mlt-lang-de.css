@@ -21,7 +21,7 @@
 	p.find-none::after { content: "Nichts gefunden."; }
 	output-list.cut::before { content: "Ältere Zeilen werden nicht aufbewahrt."; }
 	text-parts > nav::before { content: "Inhalt"; }
-	view-text.loading::after { content: "Wird geladen…"; }
+	view-text.loading::after, wait-word::after { content: "Wird geladen…"; }
 	view-text.javascript::after { content: "Diese Anwendung braucht JavaScript."; }
 	view-text.unsupported::after { content: "Dieser Browser wird nicht unterstützt."; }
 

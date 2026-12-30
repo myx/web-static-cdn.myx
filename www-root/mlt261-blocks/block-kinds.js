@@ -5,6 +5,7 @@ import { ItemCalendar } from "../mlt261/item-calendar.js";
 import { itemNode, stepNode } from "../mlt261/items.js";
 import { el, raiseState } from "../mlt261/markup.js";
 import { PartFinder } from "../mlt261/part-finder.js";
+import { shapeNode } from "../mlt261/shape.js";
 import { linkNode, valueNode } from "../mlt261/values.js";
 import { dayBarsNodes } from "./day-bars.js";
 import { markdownNodes } from "./markdown.js";
@@ -197,6 +198,7 @@ export const BLOCK_KINDS = {
 			if (!openedPage.isRead) {
 				openedPage.isRead = true;
 				openedPage.pageNode.setAttribute("aria-busy", "true");
+				openedPage.pageNode.replaceChildren(shapeNode("text"));
 				try {
 					openedPage.pageNode.replaceChildren(...(await blockTools.readBlocks(openedPage.pageData.address, openedPage.pageData.values ?? {})).filter(Boolean));
 				} catch (readError) {

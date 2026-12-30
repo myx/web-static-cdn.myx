@@ -1248,7 +1248,87 @@
 		margin-block-start: var(--lt-gap);
 	}
 
-	index-list:has(> :not(empty-place, index-header)) > empty-place {
+	index-list:has(> :not(empty-place, wait-shape, index-header)) > :is(empty-place, wait-shape) {
+		display: none;
+	}
+
+	/* it keeps its room before it is seen */
+	wait-shape {
+		grid-column: 1 / -1;
+		position: relative;
+		display: grid;
+		gap: .55em;
+	}
+
+	wait-shape:not(.shown) {
+		visibility: hidden;
+	}
+
+	wait-part, wait-part::before, wait-part::after {
+		border-radius: .4em;
+	}
+
+	wait-part::before, wait-part::after, wait-shape:is([data-shape="text"], [data-shape="table"]) > wait-part {
+		background-color: currentColor;
+		opacity: .16;
+	}
+
+	wait-shape:is([data-shape="text"], [data-shape="table"]) > wait-part {
+		block-size: 1em;
+	}
+
+	wait-shape[data-shape="text"] > wait-part:nth-last-of-type(1) {
+		inline-size: 60%;
+	}
+
+	wait-shape[data-shape="items"] {
+		grid-template-columns: repeat(auto-fill, minmax(min(16em, 100%), 1fr));
+	}
+
+	wait-shape[data-shape="figures"] {
+		grid-template-columns: repeat(auto-fit, minmax(7em, 1fr));
+	}
+
+	wait-shape[data-shape="items"] > wait-part {
+		display: grid;
+		grid-template-columns: 2em minmax(0, 1fr);
+		align-items: center;
+		column-gap: .6em;
+		min-block-size: 3.6em;
+		padding: .55em .7em;
+		border: 1px solid var(--ui-line, currentColor);
+	}
+
+	wait-shape[data-shape="items"] > wait-part::before {
+		content: "";
+		block-size: 2em;
+		border-radius: 50%;
+	}
+
+	wait-shape[data-shape="items"] > wait-part::after {
+		content: "";
+		inline-size: 60%;
+		block-size: 1em;
+	}
+
+	wait-shape[data-shape="figures"] > wait-part {
+		display: grid;
+		gap: .4em;
+	}
+
+	wait-shape[data-shape="figures"] > wait-part::before {
+		content: "";
+		inline-size: 50%;
+		block-size: 2em;
+	}
+
+	wait-shape[data-shape="figures"] > wait-part::after {
+		content: "";
+		inline-size: 80%;
+		block-size: .8em;
+	}
+
+	board-panel wait-word {
 		display: none;
 	}
 
@@ -1836,7 +1916,7 @@
 	}
 
 	/* the picture is to see, the word is to hear */
-	step-state, problem-level {
+	step-state, problem-level, wait-word {
 		position: absolute;
 		inline-size: 1px;
 		block-size: 1px;
@@ -2346,6 +2426,10 @@
 			transition: opacity 120ms ease-out;
 		}
 
+		wait-shape.shown {
+			animation: mlt-wait 900ms ease-in-out infinite alternate;
+		}
+
 		@starting-style {
 			menu-section, menu-entries, .card, hint-note {
 				opacity: 0;
@@ -2408,6 +2492,10 @@
 		button[aria-busy="true"] {
 			transition: opacity 150ms ease 250ms;
 		}
+	}
+
+	@keyframes mlt-wait {
+		to { opacity: .45; }
 	}
 
 	@keyframes mlt-appear {

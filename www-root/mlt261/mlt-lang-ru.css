@@ -21,7 +21,7 @@
 	p.find-none::after { content: "Ничего не найдено."; }
 	output-list.cut::before { content: "Более старые строки не хранятся."; }
 	text-parts > nav::before { content: "Содержание"; }
-	view-text.loading::after { content: "Загрузка…"; }
+	view-text.loading::after, wait-word::after { content: "Загрузка…"; }
 	view-text.javascript::after { content: "Для этого приложения нужен JavaScript."; }
 	view-text.unsupported::after { content: "Этот браузер не поддерживается."; }
 
