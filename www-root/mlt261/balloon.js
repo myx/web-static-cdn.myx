@@ -64,7 +64,8 @@ export class BalloonStack {
 	/** Tells a text or a node, with one button at most. Gives what takes it away. */
 	show({ text: toldText, level: givenLevel }, actNode = null) {
 		const toldLevel = Object.hasOwn(BALLOON_ICONS, givenLevel) ? givenLevel : "info", textNode = el("balloon-text", null, toldText);
-		const balloonKey = [toldLevel, textNode.innerHTML, actNode?.outerHTML].join("\n"), sameBalloon = this.#openBalloons.get(balloonKey);
+		// two functions may do different things under the same words
+		const balloonKey = typeof actNode?.mltClick === "function" ? actNode : [toldLevel, textNode.innerHTML, actNode?.outerHTML].join("\n"), sameBalloon = this.#openBalloons.get(balloonKey);
 		if (sameBalloon) {
 			sameBalloon.toldCount += 1;
 			sameBalloon.countNode.textContent = sameBalloon.toldCount;
