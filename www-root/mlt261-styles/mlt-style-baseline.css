@@ -30,7 +30,7 @@
 	screen.account { --ui-head: var(--ui-front, #446); --ui-head-ink: var(--ui-front-ink, #fff); } screen.session { --ui-head: var(--ui-front, #115c46); --ui-head-ink: var(--ui-front-ink, #fff); } screen.task { --ui-head: var(--ui-front, #4a3a8c); --ui-head-ink: var(--ui-front-ink, #fff); }
 
 	net-line { color: var(--ui-ask); background-color: var(--ui-ask-back); }
-	drop-panel { color: var(--ui-ink); background-color: var(--ui-back); border-color: var(--ui-line); }
+	drop-panel, hint-note { color: var(--ui-ink); background-color: var(--ui-back); border-color: var(--ui-line); }
 	context-screen { color: var(--ui-pane-ink); background-color: var(--ui-pane); }
 	/* it sticks over the entries, so its ground lets nothing through */
 	menu-head { background-color: color-mix(in srgb, #000 28%, var(--ui-pane)); }

@@ -1224,6 +1224,34 @@
 		align-items: center;
 	}
 
+	empty-place {
+		grid-column: 1 / -1;
+		display: grid;
+		justify-items: center;
+		gap: calc(var(--lt-gap) / 2);
+		max-inline-size: 30em;
+		margin-inline: auto;
+		padding: 1.5em 1em;
+		text-align: center;
+		overflow-wrap: anywhere;
+	}
+
+	empty-place::before {
+		inline-size: 2.4em;
+		block-size: 2.4em;
+		opacity: .6;
+	}
+
+	empty-place > problem-acts {
+		justify-self: center;
+		justify-content: center;
+		margin-block-start: var(--lt-gap);
+	}
+
+	index-list:has(> :not(empty-place, index-header)) > empty-place {
+		display: none;
+	}
+
 	value-week, form-week {
 		display: grid;
 		gap: calc(var(--lt-gap) / 2);
@@ -1894,6 +1922,22 @@
 		box-shadow: 0 .3em 1em rgb(0 0 0 / .35);
 	}
 
+	hint-note {
+		position: fixed;
+		inset: auto;
+		margin: 0;
+		padding: .35em .6em;
+		inline-size: max-content;
+		max-inline-size: min(24em, 100vw);
+		overflow: hidden auto;
+		overflow-wrap: anywhere;
+		border: 1px solid;
+		border-radius: var(--lt-radius);
+		font-size: .9em;
+		text-align: start;
+		box-shadow: 0 .2em .6em rgb(0 0 0 / .3);
+	}
+
 	context-screen {
 		position: absolute;
 		inset-block: 0;
@@ -2298,8 +2342,12 @@
 			transition: transform 155ms ease-out, opacity 155ms;
 		}
 
+		hint-note {
+			transition: opacity 120ms ease-out;
+		}
+
 		@starting-style {
-			menu-section, menu-entries, .card {
+			menu-section, menu-entries, .card, hint-note {
 				opacity: 0;
 			}
 

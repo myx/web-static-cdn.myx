@@ -4,6 +4,7 @@ import { buttonNode } from "./buttons.js";
 import { el } from "./markup.js";
 import { MenuStack } from "./menu.js";
 import { moveNode } from "./motion.js";
+import { placeAt } from "./place.js";
 
 /** What closes the open panel of a node. */
 const panelClosers = new WeakMap();
@@ -29,17 +30,6 @@ export function openPanel(anchorNode, panelContent, { isStaying = false } = {}) 
 		panelNode.inert = true;
 		moveNode(panelNode, "ui-disappear", () => panelNode.remove());
 	};
-	const placePanel = () => {
-		const anchorBox = anchorNode.getBoundingClientRect(), { clientWidth: windowWidth, clientHeight: windowHeight } = document.documentElement;
-		// from the corner, because it is narrower where less room is left beside it
-		Object.assign(panelNode.style, { top: "0", left: "0", maxBlockSize: "" });
-		// not offsetWidth, which is rounded
-		const { width: panelWidth, height: panelHeight } = panelNode.getBoundingClientRect(), roomUnder = windowHeight - anchorBox.bottom, isOver = panelHeight > roomUnder && anchorBox.top > roomUnder;
-		panelNode.style.maxBlockSize = `${isOver ? anchorBox.top : roomUnder}px`;
-		panelNode.style.top = `${isOver ? Math.max(0, anchorBox.top - panelHeight) : anchorBox.bottom}px`;
-		const startLeft = anchorNode.matches(":dir(rtl)") ? anchorBox.right - panelWidth : anchorBox.left;
-		panelNode.style.left = `${Math.max(0, Math.min(startLeft, windowWidth - panelWidth))}px`;
-	};
 	const hearWindow = (eventName, eventHandler) => window.addEventListener(eventName, eventHandler, { capture: true, signal: panelLife.signal });
 
 	panelClosers.set(anchorNode, closePanel);
@@ -47,11 +37,11 @@ export function openPanel(anchorNode, panelContent, { isStaying = false } = {}) 
 	// it goes with the screen that it belongs to
 	(anchorNode.closest("screen, modal-screen, context-screen, plane") ?? anchorNode.parentNode).append(panelNode);
 	panelNode.showPopover();
-	placePanel();
+	placeAt(panelNode, anchorNode);
 	moveNode(panelNode, "ui-appear");
 	panelNode.querySelector("button, input, select, textarea, a[href]")?.focus({ preventScroll: true });
 
-	["scroll", "resize"].forEach((eventName) => hearWindow(eventName, ({ target: scrolledNode }) => { scrolledNode instanceof Node && panelNode.contains(scrolledNode) || placePanel(); }));
+	["scroll", "resize"].forEach((eventName) => hearWindow(eventName, ({ target: scrolledNode }) => { scrolledNode instanceof Node && panelNode.contains(scrolledNode) || placeAt(panelNode, anchorNode); }));
 	hearWindow("keydown", (keyEvent) => {
 		// the plane takes Escape on its way down, so an open panel takes it before that
 		if (keyEvent.key === "Escape" && (!isStaying || isWithin(keyEvent.target))) {

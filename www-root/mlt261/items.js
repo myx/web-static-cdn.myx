@@ -30,6 +30,10 @@ export function problemNode({ name: shownName, level: givenLevel, cause: causeTe
 		actNodes.length > 0 && el("problem-acts", null, ...actNodes));
 }
 
+/** What stands in a place with nothing in it: what comes there, and the buttons of the first step. A list hides it while it has a row. */
+export const emptyNode = ({ icon: iconName, name: shownName, text: placeText }, ...actNodes) => el("empty-place", { "data-i": iconName },
+	el("b", null, shownName), placeText && el("empty-text", null, placeText), actNodes.length > 0 && el("problem-acts", null, ...actNodes));
+
 /** One step of `ol.steps`: `{ name, state, hint, moment }`. */
 export function stepNode({ name: stepName, state: givenState, hint: stepHint, moment: stepMoment }) {
 	const stepState = Object.hasOwn(STEP_ICONS, givenState) ? givenState : "to-do";

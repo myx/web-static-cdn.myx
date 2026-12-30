@@ -32,7 +32,7 @@ export const commandButtons = (subjectData) => commandEntries(subjectData).map((
 		const refusalNode = el("menu-refusal", null, entryData.refusal);
 		commandNode.append(refusalNode);
 		commandNode.setAttribute("aria-disabled", "true");
-		commandNode.title = refusalNode.textContent;
+		commandNode.dataset.hint = refusalNode.textContent;
 	} else if (entryData.isAsking) {
 		commandNode.setAttribute("aria-haspopup", "dialog");
 	}

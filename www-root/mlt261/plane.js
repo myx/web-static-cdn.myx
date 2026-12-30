@@ -2,6 +2,7 @@
 // It does no layout: no measuring, no positioning, no getBoundingClientRect. Layout is CSS.
 
 import { buttonNode } from "./buttons.js";
+import { hearHints } from "./hint.js";
 import { el } from "./markup.js";
 import { moveNode } from "./motion.js";
 import { ScreenInitial, ScreenNamed } from "./screens.js";
@@ -111,6 +112,7 @@ export class Plane {
 		rootElement.append(this.#lineNode, this.#noteNode);
 
 		const planeSignal = this.#abortController.signal;
+		hearHints(rootElement, planeSignal);
 		rootElement.addEventListener("click", this.#onClick.bind(this), { capture: true, signal: planeSignal });
 		rootElement.addEventListener("keydown", this.#onKeyDown.bind(this), { capture: true, signal: planeSignal });
 		rootElement.addEventListener("input", ({ target: typedNode }) => {
