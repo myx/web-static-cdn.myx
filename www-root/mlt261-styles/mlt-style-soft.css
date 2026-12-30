@@ -48,7 +48,7 @@
 	index-menu > button[aria-pressed=true] { color: var(--ui-main-ink); background-color: var(--ui-main); } index-menu > button:hover:not([aria-pressed=true]) { background-color: var(--ui-sunken); }
 	.tile[aria-pressed=true] { background-color: var(--ui-pick); }
 	.steps > li.done::before { background-color: var(--ui-ok); } .steps > li.failed { color: var(--ui-bad); } .steps > li.failed::before { background-color: var(--ui-bad); } .steps > li.to-do::before { background-color: var(--ui-calm); }
-	:is(find-fault, record-fault) { color: var(--ui-bad); } record-rows tr[aria-current] { background-color: var(--ui-ask-back); } record-rows tr.picked, picked-bar { background-color: color-mix(in srgb, var(--ui-pick) 25%, transparent); }
+	:is(find-fault, record-fault) { color: var(--ui-bad); } record-rows tr[aria-current] { background-color: var(--ui-ask-back); } :is(record-rows tr, item-row).picked, picked-bar { background-color: color-mix(in srgb, var(--ui-pick) 25%, transparent); }
 	talk-message { color: var(--ui-ink); background-color: light-dark(var(--ui-sunken), var(--ui-command)); } talk-message.own { background-color: var(--ui-pick); }
 	talk-line textarea { color: var(--ui-ink); background-color: var(--ui-back); border-color: var(--ui-line); } talk-view > [role=alert] { color: var(--ui-bad); }
 	progress-bar { background-color: color-mix(in srgb, currentColor 20%, transparent); } progress-bar > i { background-color: var(--ui-ok); } section-list > details > summary { color: var(--ui-ink); background-color: var(--ui-sunken); }
@@ -59,7 +59,7 @@
 	bars-lines > i { border-color: var(--ui-line); }
 	setting-row { color: var(--ui-ink); background-color: var(--ui-raised); } setting-row.changed { border-inline-start-color: var(--ui-accent, var(--ui-calm)); }
 	problem-row { color: var(--ui-ink); background-color: var(--ui-raised); border-color: var(--ui-line); } problem-row[data-level=error] { border-color: var(--ui-bad); } problem-row[data-level=warn] { border-color: var(--ui-ask); }
-	board-panel, stage-card { color: var(--ui-ink); background-color: var(--ui-raised); border-color: var(--ui-line); } stage-column { background-color: var(--ui-sunken); } stage-refusal { color: var(--ui-bad); } stage-tabs > button { border-color: transparent; } stage-tabs > button[aria-pressed=true] { border-color: var(--ui-title); } board-panel[data-state=failed] > panel-state { color: var(--ui-bad); } board-panel[data-state=old] > panel-state { color: var(--ui-ask); }
+	board-panel, stage-card { color: var(--ui-ink); background-color: var(--ui-raised); border-color: var(--ui-line); } stage-column { background-color: var(--ui-sunken); } :is(stage-refusal, item-refusal) { color: var(--ui-bad); } stage-tabs > button { border-color: transparent; } stage-tabs > button[aria-pressed=true] { border-color: var(--ui-title); } board-panel[data-state=failed] > panel-state { color: var(--ui-bad); } board-panel[data-state=old] > panel-state { color: var(--ui-ask); }
 	output-list { color: var(--ui-ink); background-color: var(--ui-sunken); } :is(output-line, text-body *).found { background-color: light-dark(#ffe58a, #5c4a00); }
 	.log { background-color: var(--ui-sunken); } view-block p[data-level=error] { color: var(--ui-bad); } view-block p[data-level=warn] { color: var(--ui-ask); } .typed > b { color: var(--ui-ok); }
 	.state { color: var(--ui-calm); background-color: var(--ui-calm-back); } .state[data-state=running], .state[data-state=done] { color: var(--ui-ok); background-color: var(--ui-ok-back); } .state[data-state=waiting], .state[data-state=queued] { color: var(--ui-ask); background-color: var(--ui-ask-back); } .state[data-state=failed], .state[data-state=suspended] { color: var(--ui-bad); background-color: var(--ui-bad-back); }
@@ -67,7 +67,7 @@
 /* shared: the mark of a chosen command, and the flat look of one that cannot be used */
 @layer mlt.look.decor {
 	:is(.command, menu-block button)[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--ui-title); }
-	board-panel:is(.drop-before, .drop-after), .drop-here { outline: 3px solid var(--ui-title); }
+	:is(board-panel, item-row):is(.drop-before, .drop-after), .drop-here { outline: 3px solid var(--ui-title); }
 	line-plot > i { outline: 2px solid var(--ui-back); }
 	:is(menu-block button, view-commands > button)[aria-disabled=true] { border-width: 1px; border-style: dashed; box-shadow: none; }
 	board-panel, stage-card { border-width: 1px; border-style: solid; } stage-tabs > button { border-width: 0 0 3px; border-style: solid; } .can-drop:not(.drop-here) { outline: 1px dashed; }
@@ -80,11 +80,11 @@
 	:is(.command, menu-block button), :is(view-commands, form-commands) > :is(button, a) { font-weight: 500; }
 	problem-next { font-weight: 600; }
 	.tile::before { opacity: .55; }
-	board-panel:is([data-state=loading], [data-state=old]) > panel-body, .hidden-panel > :not(panel-bar) { opacity: .6; } :is(board-panel, stage-card).dragged, stage-card[aria-busy=true] { opacity: .5; }
+	board-panel:is([data-state=loading], [data-state=old]) > panel-body, .hidden-panel > :not(panel-bar) { opacity: .6; } :is(board-panel, stage-card, item-row).dragged, :is(stage-card, item-row)[aria-busy=true] { opacity: .5; }
 	:is(.tile, pane-block) > b:empty::after { opacity: .55; }
 	/* a font set too wide or too tight for an interface is put right by its brand */
 	body { letter-spacing: var(--ui-font-space, normal); }
-	:is(header-side, panel-bar) > button[aria-disabled=true] { opacity: .5; } button.provider[aria-disabled=true] { opacity: .6; }
+	:is(header-side, panel-bar, item-bar) > button[aria-disabled=true] { opacity: .5; } button.provider[aria-disabled=true] { opacity: .6; }
 }
 /* soft: the frame of a dialog */
 @layer mlt.look.colour {
