@@ -2329,8 +2329,9 @@
 			transition: padding-inline 165ms ease-out;
 		}
 
+		/* no time for `visibility` as it opens: a pane that is still hidden takes no focus */
 		context-screen.-lt-open {
-			transition: inline-size 165ms ease-out, transform 165ms ease-out, visibility 165ms ease-out;
+			transition: inline-size 165ms ease-out, transform 165ms ease-out;
 		}
 
 		plane[data-context-over] > context-screen:not(.-lt-open) {
@@ -2353,7 +2354,7 @@
 		}
 
 		context-screen.-lt-open ~ pane-shade {
-			transition: opacity 155ms ease-out, visibility 155ms ease-out;
+			transition: opacity 155ms ease-out;
 		}
 
 		button[aria-busy="true"] {
