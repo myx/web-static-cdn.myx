@@ -331,6 +331,168 @@
 		padding-inline: var(--lt-room-start) var(--lt-room-end);
 	}
 
+	/* a side at an edge of the content: both scroll each for itself */
+	side-split {
+		position: relative;
+		flex: 1 1 0;
+		display: flex;
+		inline-size: 100%;
+		min-block-size: 0;
+		overflow: clip;
+	}
+
+	side-split:is([data-edge="top"], [data-edge="bottom"]) {
+		flex-flow: column nowrap;
+	}
+
+	side-content {
+		flex: 1 1 0;
+		display: flex;
+		flex-flow: column nowrap;
+		min-inline-size: 0;
+		min-block-size: 0;
+		overflow: auto;
+		/* so that a head that stays in sight does not rise over the shade */
+		isolation: isolate;
+	}
+
+	side-content > * {
+		flex-shrink: 0;
+	}
+
+	side-pane:not([hidden]) {
+		position: relative;
+		flex: none;
+		display: flex;
+		flex-flow: column nowrap;
+		inline-size: var(--lt-side-size);
+	}
+
+	side-split:is([data-edge="top"], [data-edge="bottom"]) > side-pane {
+		inline-size: 100%;
+		block-size: var(--lt-side-size);
+	}
+
+	side-head {
+		flex: none;
+		display: flex;
+		align-items: center;
+		gap: var(--lt-gap);
+		padding: var(--lt-gap) .6em;
+	}
+
+	side-head > b {
+		flex: 1;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	side-body {
+		flex: 1 1 0;
+		display: block;
+		min-block-size: 0;
+		padding: 0 .6em .6em;
+		overflow: auto;
+	}
+
+	/* wider than it looks, so that it is easy to take */
+	side-edge {
+		position: absolute;
+		inset-block: 0;
+		z-index: 1;
+		display: grid;
+		place-items: center;
+		inline-size: 16px;
+		cursor: col-resize;
+		touch-action: none;
+	}
+
+	[data-edge="end"] > side-pane > side-edge {
+		inset-inline-start: -8px;
+	}
+
+	[data-edge="start"] > side-pane > side-edge {
+		inset-inline-end: -8px;
+	}
+
+	:is([data-edge="top"], [data-edge="bottom"]) > side-pane > side-edge {
+		inset-block: auto;
+		inset-inline: 0;
+		inline-size: auto;
+		block-size: 16px;
+		cursor: row-resize;
+	}
+
+	[data-edge="top"] > side-pane > side-edge {
+		inset-block-end: -8px;
+	}
+
+	[data-edge="bottom"] > side-pane > side-edge {
+		inset-block-start: -8px;
+	}
+
+	side-edge::before {
+		content: "";
+		inline-size: 4px;
+		block-size: 3em;
+		border-radius: 4px;
+	}
+
+	:is([data-edge="top"], [data-edge="bottom"]) > side-pane > side-edge::before {
+		inline-size: 3em;
+		block-size: 4px;
+	}
+
+	side-shade {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		display: none;
+		background-color: rgb(0 0 0 / 0.45);
+	}
+
+	/* with no room for both the side lies over the content */
+	@container plane (inline-size < 800px) {
+		side-pane:not([hidden]) {
+			position: absolute;
+			inset-block: 0;
+			z-index: 2;
+			inline-size: min(85%, 26rem);
+		}
+
+		[data-edge="start"] > side-pane {
+			inset-inline-start: 0;
+		}
+
+		[data-edge="end"] > side-pane {
+			inset-inline-end: 0;
+		}
+
+		side-split:is([data-edge="top"], [data-edge="bottom"]) > side-pane {
+			inset-block: auto;
+			inset-inline: 0;
+			block-size: 70%;
+		}
+
+		side-split[data-edge="top"] > side-pane {
+			inset-block-start: 0;
+		}
+
+		side-split[data-edge="bottom"] > side-pane {
+			inset-block-end: 0;
+		}
+
+		side-edge {
+			display: none;
+		}
+
+		side-pane:not([hidden]) ~ side-shade {
+			display: block;
+		}
+	}
+
 	view-image {
 		display: block;
 		margin: auto;
@@ -1681,7 +1843,7 @@
 		display: none;
 	}
 
-	:is(panel-bar, item-bar) > button {
+	:is(panel-bar, item-bar, side-head) > button {
 		display: grid;
 		place-content: center;
 		min-inline-size: 2.5em;
@@ -1689,7 +1851,7 @@
 		padding: 0;
 	}
 
-	:is(panel-bar, item-bar) > button::after {
+	:is(panel-bar, item-bar, side-head) > button::after {
 		font-size: 0;
 	}
 
@@ -2688,6 +2850,26 @@
 
 		pane-shade {
 			transition: opacity 175ms ease-in, visibility 175ms ease-in;
+		}
+
+		/* a side comes from its own edge where it lies over the content */
+		@container plane (inline-size < 800px) {
+			[data-edge="start"] > side-pane { --lt-side-away: calc(-100% * var(--lt-line-way)) 0; }
+			[data-edge="end"] > side-pane { --lt-side-away: calc(100% * var(--lt-line-way)) 0; }
+			[data-edge="top"] > side-pane { --lt-side-away: 0 -100%; }
+			[data-edge="bottom"] > side-pane { --lt-side-away: 0 100%; }
+
+			side-split > side-pane {
+				transition: translate 165ms ease-out;
+
+				@starting-style {
+					translate: var(--lt-side-away);
+				}
+			}
+
+			side-shade {
+				animation: mlt-appear 155ms ease-out;
+			}
 		}
 
 		context-screen.-lt-open ~ pane-shade {
