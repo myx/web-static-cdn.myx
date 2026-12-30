@@ -1407,6 +1407,9 @@ export class ScreenTrail {
 
 // The application in the browser: its kept files, its install, and the count on its icon.
 
+/** A page that asks for Trusted Types takes the address of a worker from a policy alone. It stays in this file, so nothing else gets an address through it. */
+let workerPolicy = null;
+
 /**
  * The files that the worker of an application keeps, one whole version of them. `filesName` is the `name` in the list of the worker.
  * `offerVersion()` is called when a new version is there whole. It starts only by `startVersion`, so nothing changes under a person.
@@ -1432,7 +1435,8 @@ export class KeptFiles {
 	/** Registers the worker. Says whether the browser keeps the files: without them the application runs all the same, but does not open with no connection. */
 	async start() {
 		try {
-			this.#registration = await this.#workerHost?.register(this.#workerUrl, { updateViaCache: "none" }) ?? null;
+			workerPolicy ??= globalThis.trustedTypes?.createPolicy("mpa-worker", { createScriptURL: String });
+			this.#registration = await this.#workerHost?.register(workerPolicy?.createScriptURL(this.#workerUrl) ?? this.#workerUrl, { updateViaCache: "none" }) ?? null;
 		} catch {
 			return false;
 		}
