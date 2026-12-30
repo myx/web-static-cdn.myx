@@ -269,6 +269,13 @@ export class Plane {
 		return this;
 	}
 
+	/** Gives every `screen-foot` the line of the organisation, a plain text. An empty one takes it away. */
+	showFootLine(footText) {
+		const footLine = footText?.replace(/[\s\p{Cc}]+/gu, " ").trim();
+		this.element.style.setProperty("--ui-foot-line", footLine ? JSON.stringify(footLine) : "");
+		return this;
+	}
+
 	/** Reset the plane to the markup the server sent. */
 	reset() {
 		this.destroy();

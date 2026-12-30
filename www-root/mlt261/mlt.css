@@ -342,6 +342,22 @@
 		padding-inline: var(--lt-room-start) var(--lt-room-end);
 	}
 
+	/* sticky and not an auto margin, which would move what stands in the middle */
+	screen-foot {
+		position: sticky;
+		inset-block-start: 100%;
+		flex: none;
+		font-size: .7em;
+		text-align: center;
+		overflow-wrap: anywhere;
+	}
+
+	screen-foot::before {
+		content: var(--ui-foot-line, none);
+		display: block;
+		padding: .5em 1em;
+	}
+
 	/* a side at an edge of the content: both scroll each for itself */
 	side-split {
 		position: relative;
