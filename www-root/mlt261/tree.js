@@ -71,7 +71,7 @@ export class TreeList {
 
 	#buildRow(entryData) {
 		const isBranch = Boolean(entryData.entries ?? entryData.hasEntries), turnBranch = () => this.#turnBranch(entryData.id);
-		const tileNode = itemNode({ ...entryData, command: entryData.command ?? (isBranch || entryData.retryId ? "tree-turn" : undefined) });
+		const tileNode = itemNode({ ...entryData, command: entryData.command ?? (isBranch || entryData.retryId ? "tree-turn" : undefined), isRow: true });
 		tileNode.tabIndex = -1;
 		if (isBranch) {
 			const arrowNode = el("menu-arrow");

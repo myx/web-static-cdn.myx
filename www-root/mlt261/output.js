@@ -4,6 +4,9 @@ import { EndList } from "./end-list.js";
 import { el, setText } from "./markup.js";
 import { PartFinder } from "./part-finder.js";
 
+/** So many lines stand in the page, the last ones. */
+const SHOWN_LINES = 2000;
+
 export class OutputView {
 	#listNode;
 	#endList;
@@ -35,8 +38,9 @@ export class OutputView {
 		isTaskRunning ? this.#listNode.setAttribute("aria-busy", "true") : this.#listNode.removeAttribute("aria-busy");
 	}
 
-	/** Show these lines. `firstNumber` is the number of the first one, where older lines are not kept any more. */
-	show(textLines, firstNumber = 0) {
+	/** Show the last of these lines. `givenNumber` is the number of the first one given, where older lines are not kept any more. */
+	show(givenLines, givenNumber = 0) {
+		const textLines = givenLines.slice(-SHOWN_LINES), firstNumber = givenNumber + givenLines.length - textLines.length;
 		const lineNodes = this.#listNode.children, lastNumber = firstNumber + textLines.length - 1;
 		this.#endList.show(lastNumber, (seenNumber) => Math.max(0, lastNumber - seenNumber), () => {
 			if (firstNumber < this.#firstNumber || firstNumber > this.#firstNumber + lineNodes.length) {

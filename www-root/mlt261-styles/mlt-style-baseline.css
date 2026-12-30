@@ -207,8 +207,8 @@
 
 	.tile { border-width: .05em; border-radius: 1em; box-shadow: -.025em -.025em .05em light-dark(#fff, #444), .2em .2em .3em rgb(0 0 0 / .66); }
 	.tile > b { scale: 1 1.125; }
-	.tile:hover { box-shadow: -.1em -.1em .15em light-dark(#fff, #444), .25em .25em .4em rgb(0 0 0 / .66); }
-	.tile:active { box-shadow: -.1em -.1em .15em light-dark(#fff, #444), .05em .05em .1em rgb(0 0 0 / .66); }
+	.tile:where(:not(div)):hover { box-shadow: -.1em -.1em .15em light-dark(#fff, #444), .25em .25em .4em rgb(0 0 0 / .66); }
+	.tile:where(:not(div)):active { box-shadow: -.1em -.1em .15em light-dark(#fff, #444), .05em .05em .1em rgb(0 0 0 / .66); }
 	.tile[aria-pressed=true] { border-radius: .25em; box-shadow: var(--look-chosen); }
 	pane-block, .card { border-radius: .4em; box-shadow: .1em .1em .2em rgb(0 0 0 / .45); }
 	modal-screen { border-style: solid; border-width: .1em; border-radius: .4rem .4rem .075rem .4rem; box-shadow: inset -.25rem -.25rem .5rem -.25rem #fff, inset .125rem .25rem .5rem -.25rem #000, inset -.35rem -.35rem .2rem -.3rem rgb(255 255 255 / .5), .25rem .25rem .25rem rgb(0 0 0 / .5); }
@@ -229,12 +229,12 @@
 		plane[data-context-over] > context-screen.-lt-open ~ pane-shade { animation: mlt-rise 155ms linear; }
 		plane[data-context-over=always] > context-screen.-lt-open { animation: mlt-widen 165ms linear; }
 		@container plane (inline-size < 800px) { plane[data-context-over=narrow] > context-screen.-lt-open { animation: mlt-widen 165ms linear; } }
-		.tile:is(:hover, [aria-pressed=true])::after { translate: .25em 0; } .tile:hover::before { transform: scale(1.12); }
+		.tile:where(:not(div)):is(:hover, [aria-pressed=true])::after { translate: .25em 0; } .tile:where(:not(div)):hover::before { transform: scale(1.12); }
 	}
 }
 /* baseline: the picture of a state in full, and the picture and the arrow of a chosen row in full */
 @layer mlt.look.element {
-	view-image::before, .tile:is(:hover, [aria-pressed=true])::before, .tile:is(:hover, [aria-pressed=true])::after { opacity: 1; }
+	view-image::before, .tile:where(:not(div)):is(:hover, [aria-pressed=true])::before, .tile:where(:not(div)):is(:hover, [aria-pressed=true])::after { opacity: 1; }
 	screen-head, modal-head, menu-head, :is(.command, menu-block button), :is(view-commands, form-commands) > :is(button, a) { font-weight: 400; }
 	@container plane (inline-size < 700px) { screen, modal-screen, context-screen { letter-spacing: calc(var(--ui-font-space, 0em) - .02em); } index-header { font-weight: 400; } }
 }

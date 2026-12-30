@@ -132,7 +132,7 @@
 	screen-head, modal-head, context-screen, menu-head, modal-screen, :is(.command, menu-block button), :is(view-commands, form-commands) > :is(button, a) { border-color: var(--ui-line); }
 	index-header { color: var(--ui-ink); background-color: var(--ui-sunken); }
 	.tile { color: var(--ui-ink); background-color: var(--ui-back); border-color: var(--ui-line); border-inline-start-color: var(--tint, var(--ui-line)); }
-	.tile:hover { background-color: var(--ui-sunken); } .tile[aria-pressed=true] { color: var(--ui-ink); background-color: var(--ui-pick); border-color: var(--ui-title); }
+	.tile:where(:not(div)):hover { background-color: var(--ui-sunken); } .tile[aria-pressed=true] { color: var(--ui-ink); background-color: var(--ui-pick); border-color: var(--ui-title); }
 }
 /* desktop: a row has a line under it, and an edge in the colour of its meaning */
 @layer mlt.look.decor {

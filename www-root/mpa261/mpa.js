@@ -1378,6 +1378,9 @@ export class AddressBook {
 	}
 }
 
+/** So many screens of a trail stay in the page, each whole and with its frames. An older one is put there again by Back. */
+const TRAIL_LENGTH = 10;
+
 /** The screens that led to the open one by a link, each with what the application wants to find again there. They stay out of sight for Back, and any other way lets them go. */
 export class ScreenTrail {
 	#trailSteps = [];
@@ -1397,6 +1400,8 @@ export class ScreenTrail {
 		const leftSteps = this.#trailSteps.filter((trailStep) => !trailSteps.includes(trailStep) && trailStep.screen !== openedScreen);
 		this.#trailSteps = trailSteps;
 		leftSteps.forEach(({ screen: leftScreen }) => leftScreen.release());
+		// a trail grows by one step at a time
+		trailSteps.at(-TRAIL_LENGTH - 1)?.screen.release();
 	}
 
 	/** Where Back leads: the screen, its state, and the steps to enter it with. */

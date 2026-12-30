@@ -130,7 +130,7 @@ export class FindBox {
 			if (this.#onlyId || foundRows.length || isBusy || faultText) {
 				shownItems.push({ itemKey: `head ${groupData.id}`, itemStamp: [countText, isBusy, this.#onlyId].join(), buildItem: () => this.#buildHead(findGroup, countText) });
 				faultText && shownItems.push({ itemKey: `fault ${groupData.id}`, itemStamp: faultText, buildItem: () => this.#buildFault(findGroup) });
-				shownItems.push(...foundRows.map((rowData) => ({ itemKey: `find ${groupData.id} ${rowData.id}`, itemStamp: rowStamp(rowData), buildItem: () => itemNode(rowData) })));
+				shownItems.push(...foundRows.map((rowData) => ({ itemKey: `find ${groupData.id} ${rowData.id}`, itemStamp: rowStamp(rowData), buildItem: () => itemNode({ ...rowData, isRow: true }) })));
 			}
 		}
 		this.#findText && !foundCount && !isWaiting && shownItems.push({ itemKey: "none", itemStamp: "", buildItem: () => el("p", { class: "find-none" }) });
@@ -159,7 +159,7 @@ export class FindBox {
 		if (!stepCount || keyEvent.isComposing) {
 			return;
 		}
-		const walkedNodes = [this.#inputNode, ...this.#listNode.querySelectorAll(":scope > .tile:not([inert])")], nextNode = walkedNodes[walkedNodes.indexOf(keyEvent.target.closest(".tile, input")) + stepCount];
+		const walkedNodes = [this.#inputNode, ...this.#listNode.querySelectorAll(":scope > button.tile:not([inert])")], nextNode = walkedNodes[walkedNodes.indexOf(keyEvent.target.closest(".tile, input")) + stepCount];
 		keyEvent.preventDefault();
 		nextNode?.focus();
 	}

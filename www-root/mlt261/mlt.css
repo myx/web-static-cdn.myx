@@ -325,6 +325,7 @@
 	:is([data-i="open-tab"], [data-icon="open-tab"])::before { mask-image: url(i/open-tab.svg); }
 	:is([data-i="question"], [data-icon="question"])::before { mask-image: url(i/question.svg); }
 	:is([data-i="remove"], [data-icon="remove"])::before { mask-image: url(i/remove.svg); }
+	:is([data-i="reset"], [data-icon="reset"])::before { mask-image: url(i/reset.svg); }
 	:is([data-i="retry"], [data-icon="retry"])::before { mask-image: url(i/retry.svg); }
 	:is([data-i="search"], [data-icon="search"])::before { mask-image: url(i/search.svg); }
 	:is([data-i="warn"], [data-icon="warn"])::before { mask-image: url(i/warn.svg); }
@@ -347,6 +348,9 @@
 		position: sticky;
 		inset-block-start: 100%;
 		flex: none;
+		display: flex;
+		flex-flow: row wrap;
+		justify-content: center;
 		font-size: .7em;
 		text-align: center;
 		overflow-wrap: anywhere;
@@ -354,7 +358,9 @@
 
 	screen-foot::before {
 		content: var(--ui-foot-line, none);
-		display: block;
+	}
+
+	screen-foot::before, screen-foot > * {
 		padding: .5em 1em;
 	}
 
@@ -2170,6 +2176,15 @@
 		border-width: 0 .16em .16em 0;
 		rotate: -45deg;
 		opacity: .5;
+	}
+
+	/* one that is only read: the arrow keeps its room, so the state stands where it does in the others */
+	.tile:where(div) {
+		cursor: auto;
+	}
+
+	.tile:where(div)::after {
+		visibility: hidden;
 	}
 
 	.tile > :is(b, span) {

@@ -40,7 +40,7 @@ export class ItemList {
 		this.#moveItem = moveItem;
 		this.#actNodes = actNodes;
 		this.#buildRow = (itemData) => el("item-row", { "data-item": itemData.id },
-			actNodes && el("label", { class: "row-pick" }, el("input", { type: "checkbox", "aria-label": itemData.name })), itemNode(itemData),
+			actNodes && el("label", { class: "row-pick" }, el("input", { type: "checkbox", "aria-label": itemData.name })), itemNode({ ...itemData, isRow: true }),
 			(moveItem || menuNode) && el("item-bar", null, menuNode?.(itemData), ...moveItem ? [["move-earlier", "Shift+ArrowUp Shift+Home"], ["move-later", "Shift+ArrowDown Shift+End"]].map(([buttonName, keyNames]) => {
 				const moveButton = buttonNode(buttonName, null, { look: "command" });
 				moveButton.setAttribute("aria-keyshortcuts", keyNames);

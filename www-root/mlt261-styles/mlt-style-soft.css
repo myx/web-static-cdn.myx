@@ -99,7 +99,7 @@
 /* soft: round corners and light shadows */
 @layer mlt.look.decor {
 	screen-head, modal-head, menu-head { box-shadow: .1em .3em .75em rgb(0 0 0 / .45); }
-	.tile { border-radius: 1em; box-shadow: .15em .15em .3em rgb(0 0 0 / .45); } .tile:hover { box-shadow: .22em .22em .4em rgb(0 0 0 / .55); } .tile:active { box-shadow: none; }
+	.tile { border-radius: 1em; box-shadow: .15em .15em .3em rgb(0 0 0 / .45); } .tile:where(:not(div)):hover { box-shadow: .22em .22em .4em rgb(0 0 0 / .55); } .tile:where(:not(div)):active { box-shadow: none; }
 	:is(.command, menu-block button), :is(view-commands, form-commands) > :is(button, a), pane-block, .card { border-radius: .4em; box-shadow: inset .1em .1em .3em rgb(255 255 255 / .3), .1em .1em .2em rgb(0 0 0 / .45); }
 	modal-screen { border-style: solid; border-width: 2px; border-radius: .8em; box-shadow: .3em .3em 1em rgb(0 0 0 / .5); }
 }
