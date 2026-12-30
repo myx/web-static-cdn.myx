@@ -566,7 +566,7 @@
 		}
 
 		/* a picture gives way to the name of its column */
-		td > img {
+		td > .picture-open {
 			min-inline-size: 0;
 		}
 

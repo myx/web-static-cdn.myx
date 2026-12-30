@@ -1,12 +1,11 @@
 // How a value is written for a person, by the kind of its field. Views, tables and forms write it here.
 
 import { el, safeUrl } from "./markup.js";
+import { pictureNode } from "./picture.js";
 
 const BYTE_UNITS = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte", "petabyte"];
 export const PERIOD_UNITS = [["day", 86400], ["hour", 3600], ["minute", 60], ["second", 1]];
 const STAMP_PATTERN = /(\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z| ?[+-]\d\d:?\d\d))/;
-// the addresses a picture is loaded from: an SVG in a `data:` address is none of them
-const IMAGE_SHAPE = /^(?:https:\/\/|blob:|data:image\/(?!svg)[a-z0-9.+-]+[;,])/i;
 
 export const pageLanguage = () => document.documentElement.lang || undefined;
 const unitText = (unitName, unitCount) => unitCount.toLocaleString(pageLanguage(), { style: "unit", unit: unitName, unitDisplay: "short", maximumFractionDigits: 1 });
@@ -239,11 +238,7 @@ const VALUE_WRITERS = {
 	},
 	image(imageValue, fieldData) {
 		const imageAddress = String(imageValue.address ?? imageValue);
-		if (!IMAGE_SHAPE.test(imageAddress)) {
-			return String(imageValue.text || imageAddress);
-		}
-		// the address is set here, since `el` keeps no `data:` or `blob:` address, and after `loading`, which holds only so
-		return Object.assign(el("img", { alt: imageValue.text ?? "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" }), { src: imageAddress });
+		return pictureNode(imageAddress, imageValue.text ?? "") ?? String(imageValue.text || imageAddress);
 	},
 	link(linkValue) {
 		const madeNode = linkNode(linkValue.address ?? linkValue, linkValue.name ?? linkValue.address ?? linkValue);

@@ -1916,7 +1916,60 @@
 	}
 
 	/* the picture is to see, the word is to hear */
-	step-state, problem-level, wait-word {
+	.picture-open {
+		position: relative;
+		display: inline-block;
+		max-inline-size: 100%;
+		min-block-size: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: zoom-in;
+	}
+
+	.picture-open > img {
+		display: block;
+	}
+
+	/* the browser lays it over everything, boxes and panes too */
+	.picture-box {
+		margin: auto;
+		max-inline-size: 100vw;
+		max-block-size: 100dvh;
+		padding: 0;
+		border: 0;
+		color: #fff;
+		background: none;
+		text-align: center;
+	}
+
+	.picture-box::backdrop {
+		background-color: rgb(0 0 0 / .85);
+	}
+
+	.picture-box > img {
+		max-inline-size: 96vw;
+		max-block-size: calc(100dvh - 7em);
+		margin-inline: auto;
+		display: block;
+	}
+
+	.picture-box > .button-close {
+		display: flex;
+		align-items: center;
+		gap: .5em;
+		margin: .4em 0 .4em auto;
+		color: inherit;
+	}
+
+	picture-text {
+		display: block;
+		max-inline-size: 96vw;
+		padding: .5em;
+		overflow-wrap: anywhere;
+	}
+
+	step-state, problem-level, wait-word, .picture-open::after {
 		position: absolute;
 		inline-size: 1px;
 		block-size: 1px;
@@ -2422,7 +2475,7 @@
 			transition: transform 155ms ease-out, opacity 155ms;
 		}
 
-		hint-note {
+		hint-note, .picture-box {
 			transition: opacity 120ms ease-out;
 		}
 
@@ -2431,7 +2484,7 @@
 		}
 
 		@starting-style {
-			menu-section, menu-entries, .card, hint-note {
+			menu-section, menu-entries, .card, hint-note, .picture-box {
 				opacity: 0;
 			}
 
