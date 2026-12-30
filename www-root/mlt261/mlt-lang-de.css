@@ -59,6 +59,8 @@
 	summary.more-items::after { content: "Mehr"; }
 	summary.more-detail::after { content: "Einzelheiten"; }
 	summary.all-fields::after { content: "Alle Felder"; }
+	button.same-lines::after { content: attr(data-count) " gleiche Zeilen"; }
+	p.compare-same::after { content: "Beide sind gleich."; }
 	value-copy.copied::after { content: "Kopiert"; }
 	value-copy.blocked::after { content: "Der Browser hat keinen Tab geöffnet, daher ist die Adresse kopiert."; }
 	value-copy.refused::after { content: "Markiert. Kopieren Sie es mit der Tastatur."; }

@@ -59,6 +59,8 @@
 	summary.more-items::after { content: "Ещё"; }
 	summary.more-detail::after { content: "Подробности"; }
 	summary.all-fields::after { content: "Все поля"; }
+	button.same-lines::after { content: "Строк без изменений: " attr(data-count); }
+	p.compare-same::after { content: "Тексты одинаковы."; }
 	value-copy.copied::after { content: "Скопировано"; }
 	value-copy.blocked::after { content: "Браузер не открыл вкладку, поэтому адрес скопирован."; }
 	value-copy.refused::after { content: "Выделено. Скопируйте с клавиатуры."; }

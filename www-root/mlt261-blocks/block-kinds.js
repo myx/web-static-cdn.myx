@@ -7,6 +7,7 @@ import { el, raiseState } from "../mlt261/markup.js";
 import { PartFinder } from "../mlt261/part-finder.js";
 import { shapeNode } from "../mlt261/shape.js";
 import { linkNode, valueNode } from "../mlt261/values.js";
+import { compareNodes } from "./compare.js";
 import { dayBarsNodes } from "./day-bars.js";
 import { markdownNodes } from "./markdown.js";
 import { timeLineNodes } from "./time-line.js";
@@ -285,6 +286,8 @@ export const BLOCK_KINDS = {
 		itemCalendar.open({ day: blockData.day });
 		return hostNode;
 	},
+
+	compare: compareNodes,
 
 	"day-bars": dayBarsNodes,
 

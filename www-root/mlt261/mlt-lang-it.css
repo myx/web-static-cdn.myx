@@ -59,6 +59,8 @@
 	summary.more-items::after { content: "Altro"; }
 	summary.more-detail::after { content: "Dettagli"; }
 	summary.all-fields::after { content: "Tutti i campi"; }
+	button.same-lines::after { content: attr(data-count) " righe uguali"; }
+	p.compare-same::after { content: "I due testi sono uguali."; }
 	value-copy.copied::after { content: "Copiato"; }
 	value-copy.blocked::after { content: "Il browser non ha aperto la scheda, quindi l'indirizzo è stato copiato."; }
 	value-copy.refused::after { content: "Selezionato. Copialo con la tastiera."; }

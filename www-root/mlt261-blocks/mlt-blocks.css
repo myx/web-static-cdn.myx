@@ -459,6 +459,66 @@
 		text-align: end;
 	}
 
+	/* two texts, line beside line: a number and a text for each */
+	text-compare {
+		display: block;
+	}
+
+	text-compare > table {
+		inline-size: 100%;
+		table-layout: fixed;
+		border-spacing: 0;
+		font: .85em/1.5 ui-monospace, Menlo, monospace;
+	}
+
+	text-compare col.line-number {
+		inline-size: 4em;
+	}
+
+	text-compare th {
+		padding: .3em .6em;
+		text-align: start;
+		overflow-wrap: anywhere;
+	}
+
+	text-compare td {
+		padding: 0;
+		vertical-align: top;
+	}
+
+	text-compare td.line-number {
+		padding-inline-end: .5em;
+		text-align: end;
+		user-select: none;
+		-webkit-user-select: none;
+	}
+
+	text-compare :is(del, ins, span) {
+		position: relative;
+		display: block;
+		min-block-size: 1.5em;
+		padding-inline: 1.4em .4em;
+		text-decoration: none;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+
+	text-compare :is(del, ins)::before {
+		content: "+";
+		position: absolute;
+		inset-inline-start: .4em;
+	}
+
+	text-compare del::before {
+		content: "\2212";
+	}
+
+	text-compare button.same-lines {
+		inline-size: 100%;
+		min-block-size: var(--lt-clickable-sz);
+		cursor: pointer;
+	}
+
 	chart-bar {
 		display: block;
 		min-inline-size: 1px;
@@ -502,6 +562,26 @@
 	}
 
 	/* On a narrow plane a row is a small card, each value beside the name of its column, so its menu never leaves the screen. */
+	/* one under the other: what is the same stands there once, with its new number */
+	@container plane (inline-size < 700px) {
+		text-compare > table, text-compare tbody, text-compare thead {
+			display: block;
+		}
+
+		text-compare tr {
+			display: grid;
+			grid-template-columns: 3.5em minmax(0, 1fr);
+		}
+
+		text-compare :is(th, td[colspan]) {
+			grid-column: 1 / -1;
+		}
+
+		text-compare tr:not([data-change]) > .line-number:has(+ .line-before), text-compare tr:not([data-change]) > .line-before, text-compare td:not([colspan]):empty {
+			display: none;
+		}
+	}
+
 	@container plane (inline-size < 480px) {
 		block-table > table, block-table > table > tbody, block-table > table > tbody > tr {
 			display: block;
