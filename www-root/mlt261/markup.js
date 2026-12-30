@@ -2,19 +2,19 @@
 
 const PARSED_TEMPLATES = new WeakMap();
 
-let trustedPolicy = null;
+let trustedPolicy = null, parsedText = null;
 
-/**
- * Trusted Types policy, when the engine has them. Chromium enforces, Safari does not,
- * so a violation is loud on Chromium and silent on Safari -- Chromium is the detector.
- */
+/** The one Trusted Types policy of the library, where the browser has them. It lets through only the text that `html` parses at that moment. */
 export function installTrustedTypes(policyName = "mlt-chrome") {
 	if (trustedPolicy || typeof self.trustedTypes === "undefined") {
 		return trustedPolicy;
 	}
 	trustedPolicy = self.trustedTypes.createPolicy(policyName, {
 		createHTML(sourceText) {
-			throw new TypeError("mlt: createHTML is not a public path; use html`` or el()");
+			if (sourceText !== parsedText) {
+				throw new TypeError("mlt: createHTML is not a public path; use html`` or el()");
+			}
+			return sourceText;
 		}
 	});
 	return trustedPolicy;
@@ -36,7 +36,10 @@ export function html(templateStrings, ...insertedValues) {
 	let parsedTemplate = PARSED_TEMPLATES.get(templateStrings);
 	if (parsedTemplate === undefined) {
 		parsedTemplate = document.createElement("template");
-		parsedTemplate.innerHTML = templateStrings.raw[0];
+		installTrustedTypes();
+		parsedText = templateStrings.raw[0];
+		parsedTemplate.innerHTML = trustedPolicy ? trustedPolicy.createHTML(parsedText) : parsedText;
+		parsedText = null;
 		PARSED_TEMPLATES.set(templateStrings, parsedTemplate);
 	}
 	return document.importNode(parsedTemplate.content, true);

@@ -79,9 +79,7 @@ export class Plane {
 		this.context = null;
 		this.contextBody = null;
 
-		if (rootElement.mltInitialHTML === undefined) {
-			rootElement.mltInitialHTML = rootElement.innerHTML;
-		}
+		rootElement.mltInitialNodes ??= [...rootElement.childNodes].map((initialNode) => initialNode.cloneNode(true));
 
 		const firstElement = rootElement.firstElementChild;
 		if (firstElement) {
@@ -269,7 +267,7 @@ export class Plane {
 	/** Reset the plane to the markup the server sent. */
 	reset() {
 		this.destroy();
-		this.element.innerHTML = this.element.mltInitialHTML;
+		this.element.replaceChildren(...this.element.mltInitialNodes.map((initialNode) => initialNode.cloneNode(true)));
 		return this;
 	}
 
