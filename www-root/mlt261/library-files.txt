@@ -1,5 +1,5 @@
 sha256-aBO55Er0ai9JDdRoFmzGsHbVhCKhnA/ylt+B4Jb84ms= mlt261-blocks/README.md
-sha256-lSAW0OPh7W/PZji5RcCXo8rem5aeQ69vHgbQNHLWyQ0= mlt261-blocks/block-kinds.js
+sha256-wD3Ilg3R3tN1lFGo4ZDscT1cx/xLHY3FbtAuZNang4U= mlt261-blocks/block-kinds.js
 sha256-i8FQTBJcKGNgV9ozbJd9oClj37kOIEuKhS/xHW8UQRs= mlt261-blocks/compare.js
 sha256-yoEk3hbIDFBkpJ+cRteee0iHmPGBMjtU4FREmNwrDtU= mlt261-blocks/day-bars.js
 sha256-RK+gqIjV6cbGbgjhHS7GMb0hCsI4KAKrFi57rs2Hz60= mlt261-blocks/index.js

@@ -1,6 +1,7 @@
 // The kinds of block a result is made of. Each function gets the block, its path and the tools of the application, and gives an element.
 
 import { buttonNode } from "../mlt261/buttons.js";
+import { commandButtons } from "../mlt261/commands.js";
 import { commonHeads } from "../mlt261/common-heads.js";
 import { copyNode } from "../mlt261/copy.js";
 import { ItemCalendar } from "../mlt261/item-calendar.js";
@@ -49,6 +50,11 @@ function placedNode(shownValue, fieldData, valuePath, blockTools, linkAddress) {
 
 /** The buttons of a menu or of a bar, with those marked `isMore` folded. Null where the application gives none. */
 function itemsNode(itemList, listPath, blockTools) {
+	// data that names a subject gets what the application offers for it, and can name no command itself
+	if (!Array.isArray(itemList)) {
+		const setButtons = commandButtons(itemList);
+		return setButtons.length > 0 ? el("view-commands", null, ...setButtons) : null;
+	}
 	const shownNodes = [], foldedNodes = [];
 	itemList.forEach((menuItem, itemIndex) => {
 		const menuNode = blockTools.itemNode(menuItem, `${listPath}/${itemIndex}`);
