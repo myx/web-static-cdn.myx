@@ -16,6 +16,8 @@
 	form-review label.label-word::before { content: "Per continuare, scrivi:"; }
 
 	button.button-add::after { content: "Aggiungi"; }
+	button.button-other-days::after { content: "Per altri giorni"; }
+	button.button-take-hours::after { content: "Usa questi orari"; }
 	button.button-remove::after { content: "Rimuovi"; }
 	button.button-retry::after { content: "Riprova"; }
 	:is(label, list-option).option-none > option-name::before { content: "Nessuno"; }

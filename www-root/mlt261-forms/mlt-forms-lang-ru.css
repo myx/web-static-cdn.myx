@@ -16,6 +16,8 @@
 	form-review label.label-word::before { content: "Чтобы продолжить, введите:"; }
 
 	button.button-add::after { content: "Добавить"; }
+	button.button-other-days::after { content: "Для других дней"; }
+	button.button-take-hours::after { content: "Взять эти часы"; }
 	button.button-remove::after { content: "Удалить"; }
 	button.button-retry::after { content: "Повторить"; }
 	:is(label, list-option).option-none > option-name::before { content: "Нет"; }

@@ -1,7 +1,9 @@
 // The kinds of field that write while a person types, or are typed in several parts. See docs/fields.md.
 
+import { buttonNode } from "../mlt261/buttons.js";
 import { followPointer } from "../mlt261/drag.js";
 import { el, replaceChildren } from "../mlt261/markup.js";
+import { openPanel } from "../mlt261/panel.js";
 import { MONTH_SHAPE, PERIOD_UNITS, barNodes, clockMinutes, dayNames, formatText, isNetwork, plainOfFormat, unitName, valueNode, weekBars } from "../mlt261/values.js";
 import { FIELD_KINDS, createShapedControl, createShownControl, textFault } from "./field-kinds.js";
 
@@ -71,14 +73,29 @@ export const TYPED_KINDS = {
 	/** The value is a list of `{ day, from, to }`, the days from 1 for Monday. Each day is typed as rows, and drawn along its bar. */
 	week(fieldData, formTools) {
 		// the names of the two fields are the week's own, so the words of their labels reach no field of a service
-		const dayControls = dayNames().map((shownName) => ({ shownName, barNode: el("week-bar", { "aria-hidden": "true" }), hoursNode: el("week-hours"), rowsControl: FIELD_KINDS.rows({ fields: ["weekFrom", "weekTo"].map((fieldName) => ({ name: fieldName, kind: "clock", required: true })) }, formTools) }));
+		const dayControls = dayNames().map((shownName) => ({ shownName, barNode: el("week-bar", { "aria-hidden": "true" }), hoursNode: el("week-hours"), copyButton: buttonNode("other-days", null, { look: "command" }), rowsControl: FIELD_KINDS.rows({ fields: ["weekFrom", "weekTo"].map((fieldName) => ({ name: fieldName, kind: "clock", required: true })) }, formTools) }));
 		const readWeek = () => dayControls.flatMap(({ rowsControl }, dayIndex) => rowsControl.read().map(({ weekFrom, weekTo }) => ({ day: dayIndex + 1, from: weekFrom, to: weekTo })));
 		const drawBars = () => {
-			const dayBars = weekBars(readWeek().filter(({ from: startClock, to: endClock }) => startClock && endClock));
-			dayControls.forEach(({ barNode }, dayIndex) => replaceChildren(barNode, ...barNodes(dayBars[dayIndex])));
+			const wholeHours = readWeek().filter(({ from: startClock, to: endClock }) => startClock && endClock), dayBars = weekBars(wholeHours), filledDays = new Set(wholeHours.map(({ day: dayNumber }) => dayNumber));
+			dayControls.forEach(({ barNode, copyButton }, dayIndex) => {
+				replaceChildren(barNode, ...barNodes(dayBars[dayIndex]));
+				copyButton.hidden = !filledDays.has(dayIndex + 1);
+			});
 		};
 		const clockOf = (dayMinutes) => [Math.floor(dayMinutes / 60) % 24, dayMinutes % 60].map((clockPart) => String(clockPart).padStart(2, "0")).join(":");
-		for (const { barNode, hoursNode, rowsControl } of dayControls) {
+		for (const [ownIndex, { barNode, hoursNode, copyButton, rowsControl }] of dayControls.entries()) {
+			copyButton.setAttribute("aria-expanded", "false");
+			copyButton.addEventListener("click", () => {
+				const daysControl = FIELD_KINDS.several({ options: dayControls.map(({ shownName }, dayIndex) => ({ id: String(dayIndex), name: shownName })).toSpliced(ownIndex, 1) }, formTools), takeButton = buttonNode("take-hours", null, { look: "command" });
+				takeButton.addEventListener("click", () => {
+					const takenDays = daysControl.read(), ownHours = rowsControl.read().filter(({ weekFrom, weekTo }) => weekFrom && weekTo);
+					takenDays.forEach((dayIndex) => dayControls[dayIndex].rowsControl.write(ownHours));
+					takenDays.length > 0 && rowsControl.node.dispatchEvent(new Event("input", { bubbles: true }));
+				});
+				// outside a screen the panel stands in the form, which would hear a chosen day as typed
+				const keepEvent = (choiceEvent) => choiceEvent.stopPropagation();
+				openPanel(copyButton, el("panel-body", { class: "week-days", onInput: keepEvent, onChange: keepEvent }, daysControl.node, takeButton));
+			});
 			barNode.addEventListener("pointerdown", (pressEvent) => {
 				if (pressEvent.button !== 0 || rowsControl.node.querySelector(":scope > button").disabled) {
 					return;
@@ -123,7 +140,7 @@ export const TYPED_KINDS = {
 			});
 		}
 		return {
-			node: el("form-week", { onInput: drawBars }, ...dayControls.map(({ shownName, barNode, hoursNode, rowsControl }) => el("week-day", null, el("b", null, shownName), barNode, hoursNode, rowsControl.node))),
+			node: el("form-week", { onInput: drawBars }, ...dayControls.map(({ shownName, barNode, hoursNode, copyButton, rowsControl }) => el("week-day", null, el("b", null, shownName), barNode, hoursNode, rowsControl.node, copyButton))),
 			read: readWeek,
 			write(newValue) {
 				dayControls.forEach(({ rowsControl }, dayIndex) => rowsControl.write((newValue ?? []).filter(({ day: dayNumber }) => dayNumber === dayIndex + 1).map(({ from: weekFrom, to: weekTo }) => ({ weekFrom, weekTo }))));

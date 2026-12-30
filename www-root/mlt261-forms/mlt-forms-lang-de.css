@@ -16,6 +16,8 @@
 	form-review label.label-word::before { content: "Zum Fortfahren eingeben:"; }
 
 	button.button-add::after { content: "Hinzufügen"; }
+	button.button-other-days::after { content: "Für andere Tage"; }
+	button.button-take-hours::after { content: "Zeiten übernehmen"; }
 	button.button-remove::after { content: "Entfernen"; }
 	button.button-retry::after { content: "Erneut versuchen"; }
 	:is(label, list-option).option-none > option-name::before { content: "Keine"; }

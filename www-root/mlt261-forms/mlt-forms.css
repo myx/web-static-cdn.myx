@@ -137,7 +137,7 @@
 		overflow: auto;
 	}
 
-	form-row input[type="checkbox"], form-choice:not([data-shows="tabs"]) input {
+	:is(form-row, form-options) input[type="checkbox"], form-choice:not([data-shows="tabs"]) input {
 		appearance: auto;
 		inline-size: 1.4em;
 		block-size: 1.4em;
@@ -490,6 +490,22 @@
 
 	form-week > week-day > form-rows {
 		grid-column: 2;
+	}
+
+	form-week > week-day > .button-other-days {
+		grid-column: 2;
+		justify-self: start;
+	}
+
+	form-week > week-day > .button-other-days:is([hidden], :disabled) {
+		display: none;
+	}
+
+	/* the days to choose, and the button that takes the hours for them */
+	panel-body.week-days {
+		display: grid;
+		gap: var(--lt-gap);
+		padding: var(--lt-gap);
 	}
 
 	/* the two ends of one span of hours side by side, and their button after them */
