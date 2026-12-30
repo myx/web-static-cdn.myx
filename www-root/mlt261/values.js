@@ -2,6 +2,7 @@
 
 import { isKnownPoint, linePlot, linePoints } from "./line-plot.js";
 import { el, safeUrl } from "./markup.js";
+import { phoneFormat, plainPhone } from "./phone-groups.js";
 import { pictureNode } from "./picture.js";
 
 const BYTE_UNITS = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte", "petabyte"];
@@ -208,9 +209,9 @@ const VALUE_WRITERS = {
 		: String(clockValue),
 	// what would add a header or a part to the address is encoded
 	mail: (mailValue) => MAIL_SHAPE.test(mailValue) ? linkNode(`mailto:${String(mailValue).replace(/[%?#&]/g, encodeURIComponent)}`, String(mailValue)) : String(mailValue),
-	phone(phoneValue) {
-		const phoneText = String(phoneValue);
-		return PHONE_SHAPE.test(phoneText) ? linkNode(`tel:${/^\D*\+/.test(phoneText) ? "+" : ""}${phoneText.replace(/\D/g, "")}`, phoneText) : phoneText;
+	phone(phoneValue, { isGrouped }) {
+		const phoneText = String(phoneValue), plainNumber = plainPhone(phoneText);
+		return PHONE_SHAPE.test(phoneText) ? linkNode(`tel:${plainNumber}`, isGrouped ? formatText(plainNumber, phoneFormat(plainNumber)) : phoneText) : phoneText;
 	},
 	number: (shownNumber, fieldData) => typeof shownNumber !== "number" ? valueNode(shownNumber)
 		: [shownNumber.toLocaleString(pageLanguage(), { minimumFractionDigits: fieldData.digits, maximumFractionDigits: fieldData.digits }), fieldData.unit].filter(Boolean).join(" "),

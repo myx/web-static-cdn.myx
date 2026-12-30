@@ -4,7 +4,8 @@ import { buttonNode } from "../mlt261/buttons.js";
 import { followPointer } from "../mlt261/drag.js";
 import { el, replaceChildren } from "../mlt261/markup.js";
 import { openPanel } from "../mlt261/panel.js";
-import { MONTH_SHAPE, PERIOD_UNITS, barNodes, clockMinutes, dayNames, formatText, isNetwork, plainOfFormat, unitName, valueNode, weekBars } from "../mlt261/values.js";
+import { phoneFormat, plainPhone } from "../mlt261/phone-groups.js";
+import { MONTH_SHAPE, PERIOD_UNITS, PHONE_SHAPE, barNodes, clockMinutes, dayNames, formatText, isNetwork, plainOfFormat, unitName, valueNode, weekBars } from "../mlt261/values.js";
 import { FIELD_KINDS, createShapedControl, createShownControl, textFault } from "./field-kinds.js";
 
 /** Hours are drawn by quarters of an hour. */
@@ -54,6 +55,21 @@ export function createFormatControl(inputNode, fieldData) {
 }
 
 export const TYPED_KINDS = {
+	/** With `isGrouped` the number stands in the groups of its country while it is typed. */
+	phone(fieldData) {
+		const inputNode = el("input", { type: "tel", autocomplete: "off" }), shapedControl = createShapedControl(inputNode, fieldData, PHONE_SHAPE);
+		if (!fieldData.isGrouped) {
+			return shapedControl;
+		}
+		const showWritten = keepWritten(inputNode, plainPhone, (plainNumber) => formatText(plainNumber, phoneFormat(plainNumber)));
+		return {
+			...shapedControl,
+			read: () => plainPhone(inputNode.value) || null,
+			write: (newValue) => showWritten(plainPhone(String(newValue ?? ""))),
+			fault: () => textFault(plainPhone(inputNode.value), fieldData) || (inputNode.value !== "" && !PHONE_SHAPE.test(inputNode.value) ? "wrong" : "")
+		};
+	},
+
 	/** A code for one use. With `isSending` it sends the form once it is complete. */
 	passcode({ length: codeLength = 6, isSending }) {
 		const inputNode = el("input", { type: "text", inputmode: "numeric", autocomplete: "one-time-code", spellcheck: "false" });

@@ -4,7 +4,7 @@ import { buttonIcon, buttonNode } from "../mlt261/buttons.js";
 import { copyNode } from "../mlt261/copy.js";
 import { ASKED_LENGTH, TYPING_REST } from "../mlt261/find.js";
 import { el, replaceChildren } from "../mlt261/markup.js";
-import { CLOCK_SHAPE, DAY_SHAPE, LINK_SHAPE, MAIL_SHAPE, PHONE_SHAPE, linkNode, momentDate, optionId, optionName, valueNode } from "../mlt261/values.js";
+import { CLOCK_SHAPE, DAY_SHAPE, LINK_SHAPE, MAIL_SHAPE, linkNode, momentDate, optionId, optionName, valueNode } from "../mlt261/values.js";
 import { FieldGroup, faultLines } from "./field-group.js";
 import { TYPED_KINDS, createFormatControl } from "./typed-kinds.js";
 
@@ -582,7 +582,6 @@ export const FIELD_KINDS = {
 
 	mail: (fieldData) => createShapedControl(el("input", { type: "email", inputmode: "email", autocomplete: fieldData.autocomplete ?? "off" }), fieldData, MAIL_SHAPE),
 
-	phone: (fieldData) => createShapedControl(el("input", { type: "tel", autocomplete: "off" }), fieldData, PHONE_SHAPE),
 
 	number(fieldData) {
 		// with a step the browser counts it from the min of the input, or from 0
