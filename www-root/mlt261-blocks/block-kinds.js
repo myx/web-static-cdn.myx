@@ -4,7 +4,7 @@ import { commonHeads } from "../mlt261/common-heads.js";
 import { copyNode } from "../mlt261/copy.js";
 import { ItemCalendar } from "../mlt261/item-calendar.js";
 import { itemNode, stepNode } from "../mlt261/items.js";
-import { el, raiseState } from "../mlt261/markup.js";
+import { el, raiseState, safeUrl } from "../mlt261/markup.js";
 import { PartFinder } from "../mlt261/part-finder.js";
 import { shapeNode } from "../mlt261/shape.js";
 import { linkNode, valueNode } from "../mlt261/values.js";
@@ -127,6 +127,18 @@ export const BLOCK_KINDS = {
 	/** With `hasCopy` the address itself is shown, beside the button that copies it. */
 	link: (blockData) => [blockData.hasCopy ? [blockData.name && el("b", { "data-icon": blockData.icon }, blockData.name), copyNode(blockData.address)] : valueNode(blockData, { kind: "link" }),
 		blockData.hint && el("small", null, blockData.hint)],
+
+	/** Plays an address of the `filmHosts` of the application, and loads nothing before the press. Any other address, and a film that does not play, is a link. */
+	video(blockData, blockPath, blockTools) {
+		const filmLink = valueNode(blockData, { kind: "link" });
+		return blockTools.filmHosts?.includes(new URL(safeUrl(blockData.address) ?? "about:blank", document.baseURI).host)
+			? el("video", { src: blockData.address, poster: blockData.poster, controls: true, preload: "none", playsinline: true, "aria-label": blockData.name, onError({ currentTarget: filmNode }) {
+				const hadFocus = document.activeElement === filmNode;
+				filmNode.replaceWith(filmLink);
+				hadFocus && filmLink.focus();
+			} })
+			: filmLink;
+	},
 
 	/** One value alone, as a field writes it. */
 	value: (blockData, blockPath, blockTools) => el("block-value", null, placedNode(blockData.value, blockData.field ?? {}, `${blockPath}/value`, blockTools)),

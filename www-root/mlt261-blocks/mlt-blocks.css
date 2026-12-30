@@ -536,6 +536,14 @@
 		cursor: pointer;
 	}
 
+	/* its place is kept before the film is loaded, and a tall film leaves room for the rest */
+	view-block video {
+		display: block;
+		inline-size: 100%;
+		max-block-size: 70vh;
+		aspect-ratio: 16 / 9;
+	}
+
 	chart-bar {
 		display: block;
 		min-inline-size: 1px;
