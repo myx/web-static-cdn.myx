@@ -248,6 +248,8 @@ const VALUE_WRITERS = {
 	record: choiceText,
 	several: listText,
 	list: listText,
+	/** Short marks, each whole on hover. The blanks between them keep the words apart for a search and a screen reader. */
+	tags: (tagList) => el("value-tags", null, ...tagList.flatMap((tagText) => [el("value-tag", { title: tagText }, tagText), " "])),
 	person: (partyValue, fieldData) => partyNode("person", partyValue, fieldData),
 	team: (partyValue, fieldData) => partyNode("group", partyValue, fieldData),
 	// the name is the title and the accessible name, so nothing is said by the picture alone

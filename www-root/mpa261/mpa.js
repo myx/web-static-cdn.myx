@@ -1583,6 +1583,7 @@ export class Application {
 		this.addressBook?.takeKept();
 		transport.addEventListener("account", ({ detail: accountData }) => {
 			this.#shownAccount = null;
+			plane.clearBalloons();
 			this.taskRunner.cancel();
 			this.addressBook?.close();
 			this.viewState.leavePerson();

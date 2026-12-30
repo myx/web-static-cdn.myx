@@ -286,8 +286,18 @@
 		mask: url(i/unknown.svg) center / contain no-repeat;
 	}
 
+	/* a kind of a group or a device that has no picture of its own has the one of its family */
+	:is([data-i^="device"], [data-icon^="device"])::before { mask-image: url(i/device.svg); }
+	:is([data-i^="group"], [data-icon^="group"])::before { mask-image: url(i/group.svg); }
 	:is([data-i="account"], [data-icon="account"])::before { mask-image: url(i/account.svg); }
-	:is([data-i="group"], [data-icon="group"])::before { mask-image: url(i/group.svg); }
+	:is([data-i="device-ceiling"], [data-icon="device-ceiling"])::before { mask-image: url(i/device-ceiling.svg); }
+	:is([data-i="device-server"], [data-icon="device-server"])::before { mask-image: url(i/device-server.svg); }
+	:is([data-i="device-wifi2"], [data-icon="device-wifi2"])::before { mask-image: url(i/device-wifi2.svg); }
+	:is([data-i="device-wifi4"], [data-icon="device-wifi4"])::before { mask-image: url(i/device-wifi4.svg); }
+	:is([data-i="group1"], [data-icon="group1"])::before { mask-image: url(i/group1.svg); }
+	:is([data-i="group2"], [data-icon="group2"])::before { mask-image: url(i/group2.svg); }
+	:is([data-i="group3"], [data-icon="group3"])::before { mask-image: url(i/group3.svg); }
+	:is([data-i="group4"], [data-icon="group4"])::before { mask-image: url(i/group4.svg); }
 	:is([data-i="person"], [data-icon="person"])::before { mask-image: url(i/person.svg); }
 	:is([data-i="add"], [data-icon="add"])::before { mask-image: url(i/add.svg); }
 	:is([data-i="back"], [data-icon="back"])::before { mask-image: url(i/back.svg); }
@@ -880,7 +890,7 @@
 	}
 
 	/* the words are to hear */
-	:is(label.pick-all, .button-turn-order, .button-help, .row-menu > button[data-i])::after {
+	:is(label.pick-all, .button-turn-order, .button-help, balloon-note > .button-close, .row-menu > button[data-i])::after {
 		font-size: 0;
 	}
 
@@ -2153,6 +2163,27 @@
 		white-space: nowrap;
 	}
 
+	/* the marks of an item: as many lines as they need, and none wider than the place */
+	value-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: .25em;
+		min-inline-size: 0;
+	}
+
+	value-tag {
+		max-inline-size: 100%;
+		box-sizing: border-box;
+		padding: 0 .5em;
+		overflow: hidden;
+		border: 1px solid;
+		border-radius: 1em;
+		font-size: .85em;
+		line-height: 1.5;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
 	.tile > span:has(time) {
 		white-space: normal;
 	}
@@ -2169,6 +2200,12 @@
 			white-space: normal;
 			overflow-wrap: anywhere;
 		}
+	}
+
+	.tile > span:has(> value-tags) {
+		display: block;
+		margin-block-start: .2em;
+		white-space: normal;
 	}
 
 	.tile > i {
@@ -2427,6 +2464,66 @@
 
 	plane-note:not(:empty) {
 		padding: .6em 1.1em;
+	}
+
+	/* below the head, at the end: over the page, and over a box */
+	balloon-stack {
+		position: fixed;
+		inset: calc(var(--lt-head-height) + var(--lt-gap)) var(--lt-gap) auto auto;
+		gap: var(--lt-gap);
+		inline-size: min(24em, 100vw - 2 * var(--lt-gap));
+		margin: 0;
+		padding: 0;
+		overflow: visible;
+		border: 0;
+		color: inherit;
+		background: none;
+		pointer-events: none;
+	}
+
+	balloon-stack:popover-open {
+		display: grid;
+	}
+
+	balloon-note {
+		position: relative;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: .3em .6em;
+		padding: .5em .6em;
+		border-radius: var(--lt-radius);
+		box-shadow: 0 .2em .6em rgb(0 0 0 / .3);
+		pointer-events: auto;
+	}
+
+	balloon-note[hidden] {
+		display: none;
+	}
+
+	balloon-text {
+		flex: 1 1 8em;
+		max-block-size: 30vh;
+		overflow: hidden auto;
+		overflow-wrap: anywhere;
+	}
+
+	balloon-note > button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: .4em;
+		min-inline-size: 2em;
+		min-block-size: 2em;
+		padding: 0 .5em;
+		border: 1px solid;
+		border-radius: var(--lt-radius);
+		cursor: pointer;
+	}
+
+	balloon-note > .button-close {
+		padding: 0;
+		border: 0;
 	}
 
 	focus-plane {

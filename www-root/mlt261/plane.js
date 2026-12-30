@@ -1,6 +1,7 @@
 // Plane owns the screen stack and walks it. Screens know nothing about their siblings.
 // It does no layout: no measuring, no positioning, no getBoundingClientRect. Layout is CSS.
 
+import { BalloonStack } from "./balloon.js";
 import { buttonNode } from "./buttons.js";
 import { hearHints } from "./hint.js";
 import { el } from "./markup.js";
@@ -50,6 +51,7 @@ export class Plane {
 	#waitingNode = null;
 	#noteNode;
 	#noteTimer = 0;
+	#balloonStack;
 	#shadeNode = null;
 	/** Whether the pane lay over the page when it was looked at last. */
 	#wasOver = false;
@@ -107,9 +109,10 @@ export class Plane {
 		// both stand there from the start, because a screen reader hears only a change of what it knows
 		this.#noteNode = document.createElement("plane-note");
 		this.#noteNode.setAttribute("role", "status");
-		rootElement.append(this.#lineNode, this.#noteNode);
-
 		const planeSignal = this.#abortController.signal;
+		this.#balloonStack = new BalloonStack(planeSignal);
+		rootElement.append(this.#lineNode, this.#noteNode, this.#balloonStack.node);
+
 		hearHints(rootElement, planeSignal);
 		rootElement.addEventListener("click", this.#onClick.bind(this), { capture: true, signal: planeSignal });
 		rootElement.addEventListener("keydown", this.#onKeyDown.bind(this), { capture: true, signal: planeSignal });
@@ -149,6 +152,8 @@ export class Plane {
 
 	/** Remove every listener this plane registered and drop its stack. */
 	destroy() {
+		this.#balloonStack.clear();
+		this.#balloonStack.node.remove();
 		this.#abortController.abort();
 		clearTimeout(this.#noteTimer);
 		this.#noteNode.remove();
@@ -407,6 +412,17 @@ export class Plane {
 		return this;
 	}
 
+	/** Tells a news that needs no answer, `{ text, level }`: a text or a node, of the level `info`, `warn`, `error` or `done`. `actNode` is one button. Gives what takes it away. */
+	showBalloon(balloonData, actNode) {
+		return this.#balloonStack.show(balloonData, actNode);
+	}
+
+	/** Takes all balloons away, as at a sign-out. */
+	clearBalloons() {
+		this.#balloonStack.clear();
+		return this;
+	}
+
 	#applyClickFocus(clickedNode) {
 		if (!clickedNode.classList.contains("-lt-click-focus")) {
 			if (this.screen === this.view) {
@@ -470,8 +486,8 @@ export class Plane {
 				return;
 			}
 		}
-		// Empty space: only with no box open, outside the context pane, and not at the end of selecting a text.
-		if (this.screen === this.view && !(this.context && this.context.contains(userEvent.target)) && getSelection().isCollapsed) {
+		// Empty space: only with no box open, outside the context pane and what lies over the page, and not at the end of selecting a text.
+		if (this.screen === this.view && !userEvent.target.closest("[popover]") && !(this.context && this.context.contains(userEvent.target)) && getSelection().isCollapsed) {
 			this.command(this.element.getAttribute("mlt-click-empty"), this.element);
 		}
 	}

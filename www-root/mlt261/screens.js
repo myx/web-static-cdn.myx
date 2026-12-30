@@ -317,7 +317,7 @@ export class ScreenModal extends ScreenAbstract {
 		}
 		super.insert(ownerPlane);
 		this.#openerNode = document.activeElement;
-		this.#heldNodes = [...ownerPlane.element.children].filter((besideNode) => besideNode !== this.screen && besideNode !== this.blocker.screen && !besideNode.inert);
+		this.#heldNodes = [...ownerPlane.element.children].filter((besideNode) => besideNode !== this.screen && besideNode !== this.blocker.screen && besideNode.localName !== "balloon-stack" && !besideNode.inert);
 		for (const heldNode of this.#heldNodes) {
 			heldNode.inert = true;
 		}

@@ -31,6 +31,7 @@
 	problem-level.level-error::after { content: "Ошибка"; }
 	problem-level.level-warn::after { content: "Предупреждение"; }
 	problem-level.level-info::after { content: "Заметка"; }
+	problem-level.level-done::after { content: "Готово"; }
 	button.button-stop::after { content: "Остановить"; }
 	:is(bars-none, line-none)::before { content: "Пока ничего"; }
 	span.series-other::before { content: "Другое"; }

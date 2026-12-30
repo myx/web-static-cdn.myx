@@ -61,6 +61,7 @@
 	line-plot { color: light-dark(#257de0, #338ced); } line-plot > i { background-color: currentColor; }
 	bars-lines > i { border-color: var(--ui-line); }
 	setting-row { color: var(--ui-ink); background-color: var(--ui-raised); } setting-row.changed { border-inline-start-color: var(--ui-accent, var(--ui-calm)); }
+	balloon-note { color: var(--ui-ink); background-color: var(--ui-back); border-color: var(--ui-line); } balloon-note[data-level=error] { border-color: var(--ui-bad); } balloon-note[data-level=warn] { border-color: var(--ui-ask); } balloon-note[data-level=done] { border-color: var(--ui-ok); }
 	problem-row { color: var(--ui-ink); background-color: var(--ui-raised); border-color: var(--ui-line); } problem-row[data-level=error] { border-color: var(--ui-bad); } problem-row[data-level=warn] { border-color: var(--ui-ask); }
 	board-panel, stage-card { color: var(--ui-ink); background-color: var(--ui-raised); border-color: var(--ui-line); } stage-column { background-color: var(--ui-sunken); } :is(stage-refusal, item-refusal) { color: var(--ui-bad); } stage-tabs > button { border-color: transparent; } stage-tabs > button[aria-pressed=true] { border-color: var(--ui-title); } board-panel[data-state=failed] > panel-state { color: var(--ui-bad); } board-panel[data-state=old] > panel-state { color: var(--ui-ask); }
 	output-list { color: var(--ui-ink); background-color: var(--ui-sunken); } :is(output-line, text-body *).found { background-color: light-dark(#ffe58a, #5c4a00); }
@@ -76,7 +77,7 @@
 	[data-edge="start"] > side-pane { border-inline-end-width: 1px; border-inline-end-style: solid; } [data-edge="end"] > side-pane { border-inline-start-width: 1px; border-inline-start-style: solid; } [data-edge="top"] > side-pane { border-block-end-width: 1px; border-block-end-style: solid; } [data-edge="bottom"] > side-pane { border-block-start-width: 1px; border-block-start-style: solid; }
 	:is(menu-block button, view-commands > button)[aria-disabled=true] { border-width: 1px; border-style: dashed; box-shadow: none; }
 	board-panel, stage-card { border-width: 1px; border-style: solid; } stage-tabs > button { border-width: 0 0 3px; border-style: solid; } .can-drop:not(.drop-here) { outline: 1px dashed; }
-	problem-row { border-style: solid; border-width: 1px 1px 1px .3em; }
+	:is(problem-row, balloon-note) { border-style: solid; border-width: 1px 1px 1px .3em; }
 	:is(output-line, text-body .found)[aria-current] { outline: 2px solid var(--ui-accent, currentColor); outline-offset: -2px; }
 }
 /* shared: the weight of texts */

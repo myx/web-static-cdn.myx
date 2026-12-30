@@ -10,13 +10,14 @@ const STEP_ICONS = { done: "check", now: "run", failed: "warn", skipped: "next" 
 const LEVEL_ICONS = { error: "close", warn: "warn", info: "info" };
 
 /** The one box of an item. With a `command` it is a button of a list, else it stands in a menu or in a box, to be read. */
-export function itemNode({ icon: iconName, picture: pictureAddress, name: shownName, lines: shownLines = [], state: stateName, count: shownCount, progress: shownProgress, checked: checkMoment, command: commandName, argument: commandArgument, group: groupName, isPressed }) {
+export function itemNode({ icon: iconName, picture: pictureAddress, name: shownName, lines: shownLines = [], state: stateName, count: shownCount, progress: shownProgress, checked: checkMoment, tags: shownTags, command: commandName, argument: commandArgument, group: groupName, isPressed }) {
 	// a picture that does not come gives its place back to the one of the kind
 	const pictureNode = safeUrl(pictureAddress) && el("img", { src: pictureAddress, alt: "", decoding: "async", referrerpolicy: "no-referrer", onError: () => pictureNode.remove() });
 	return el(commandName ? "button" : "pane-block", commandName
 		? { type: "button", class: "tile", "data-i": iconName, "data-arg": commandArgument, "data-group": groupName, "mlt-click": commandName, "aria-pressed": isPressed === undefined ? null : String(isPressed) }
 		: { "data-i": iconName },
 		pictureNode, el("b", null, shownName), shownLines.filter(Boolean).map((shownLine) => shownLine.icon ? el("span", { "data-i": shownLine.icon }, shownLine.text) : el("span", null, shownLine)), shownProgress && el("span", null, valueNode(shownProgress, { kind: "progress" })),
+		shownTags?.length > 0 && el("span", null, valueNode(shownTags, { kind: "tags" })),
 		checkMoment && el("span", null, el("check-age", null, valueNode(checkMoment, { kind: "elapsed" }))),
 		stateName ? valueNode(stateName, { kind: "state" }) : null, shownCount ? el("i", { class: "count" }, shownCount) : null);
 }
