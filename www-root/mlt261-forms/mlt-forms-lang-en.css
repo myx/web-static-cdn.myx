@@ -1,0 +1,77 @@
+@charset "UTF-8";
+
+/* The words of the library itself. A label, a hint and a refusal of the service are data and never stand here. */
+
+@layer mlt.lang {
+	form-error.required::after { content: "This is needed."; }
+	form-error.wrong::after { content: "This is not written right."; }
+	form-error.long::after { content: "This is too long."; }
+	form-error.low::after { content: "This is too small."; }
+	form-error.high::after { content: "This is too large."; }
+	form-error.order::after { content: "The end is before the beginning."; }
+	form-error.past::after { content: "This is over already."; }
+	form-error.inside::after { content: "Look at the marked fields."; }
+
+	form-review label.label-word::before { content: "To go on, type:"; }
+
+	button.button-add::after { content: "Add"; }
+	button.button-remove::after { content: "Remove"; }
+	button.button-retry::after { content: "Retry"; }
+	:is(label, list-option).option-none > option-name::before { content: "None"; }
+	search-none::before { content: "Nothing found"; }
+	search-none.few::before { content: "Type three letters or more"; }
+	search-none.busy::before { content: "Searching…"; }
+	search-none.more::before { content: "There are more. Type on"; }
+	search-none.fault::before { content: none; }
+	label.option-yes > option-name::before { content: "Yes"; }
+	label.option-no > option-name::before { content: "No"; }
+	label.option-all > option-name::before { content: "All"; }
+
+	label.flag-until::before { content: "Until"; }
+	label.label-weekFrom::before { content: "From"; }
+	label.label-weekTo::before { content: "To"; }
+	label.span-from::before { content: "From"; }
+	label.span-to::before { content: "To"; }
+	/* read aloud, and not shown */
+	label.money-amount::before { content: "" / "Amount"; }
+	label.money-currency::before { content: "" / "Currency"; }
+
+	b.dialog-message::before { content: "Message"; }
+	b.dialog-error::before { content: "Something went wrong"; }
+	b.dialog-confirm::before { content: "Please confirm"; }
+	b.dialog-confirm-word::before { content: "Please confirm"; }
+	b.dialog-ask-value::before { content: "Please fill in"; }
+	b.dialog-link::before { content: "Address"; }
+	b.dialog-link-blocked::before { content: "Open in a new tab"; }
+	b.dialog-leave::before { content: "Leave this page?"; }
+	b.dialog-sign-in-ways::before { content: "Sign in"; }
+	b.dialog-sign-in-address::before { content: "Sign in"; }
+	b.dialog-sign-in-code::before { content: "Enter the code"; }
+	b.dialog-sign-in-password::before { content: "Sign in"; }
+	b.dialog-new-version::before { content: "A new version"; }
+	b.dialog-install::before { content: "Install"; }
+	b.dialog-offline::before { content: "No connection"; }
+	b.dialog-connecting::before { content: "Connecting"; }
+	b.dialog-expired::before { content: "Signed out"; }
+	b.dialog-refused::before { content: "Refused"; }
+	b.dialog-obsolete::before { content: "Out of date"; }
+	view-text.link-blocked::after { content: "The browser opened no tab. Open it by this link:"; }
+	view-text.leave::after { content: "What you typed is not sent."; }
+	view-text.sign-in-ways::after { content: "Choose a way to sign in."; }
+	view-text.sign-in-code::after { content: "The code is in the message that was sent to you."; }
+	view-text.new-version::after { content: "A new version of this page is ready."; }
+	view-text.expired::after { content: "The time of this sign-in is over."; }
+	view-text.refused::after { content: "The service refused this."; }
+
+	button.button-ok::after { content: "OK"; }
+	button.button-leave::after { content: "Leave"; }
+	button.button-sign-in::after { content: "Sign in"; }
+	button.button-new-version::after { content: "Load it"; }
+	button.button-install::after { content: "Install"; }
+	label.label-address::before { content: "E-mail address"; }
+	label.label-code::before { content: "Code"; }
+	label.label-password::before { content: "Password"; }
+
+	label.label-mapName::before { content: "Name"; }
+	label.label-mapValue::before { content: "Value"; }
+}

@@ -1,0 +1,642 @@
+@charset "UTF-8";
+
+/* Where the parts of a form stand, and its states. Colours come from the look, sizes from mlt.css. */
+
+@layer mlt.reset, mlt.metrics, mlt.layout, mlt.state, mlt.motion;
+
+@layer mlt.layout {
+	form[data-form] {
+		display: grid;
+		gap: var(--lt-gap);
+	}
+
+	form-row {
+		display: grid;
+		gap: calc(var(--lt-gap) / 2);
+		min-inline-size: 0;
+	}
+
+	form-row[hidden] {
+		display: none;
+	}
+
+	form-review {
+		display: grid;
+		gap: var(--lt-gap);
+	}
+
+	/* the word stands between the request for it and the field */
+	form-review > form-row > :is(input, form-error) {
+		order: 1;
+	}
+
+	form-review > form-row > form-hint {
+		overflow-wrap: anywhere;
+		font-weight: bold;
+	}
+
+	form-row[data-kind="flag"]:has(> input) {
+		grid-template-columns: auto 1fr;
+		align-items: center;
+	}
+
+	form-row[data-kind="flag"]:has(> input) > label {
+		order: 1;
+	}
+
+	form-row[data-kind="flag"]:has(> input) > :is(form-hint, form-error) {
+		order: 2;
+		grid-column: 1 / -1;
+	}
+
+	/* a unit stands on the line of its input */
+	form-row:has(> form-unit) {
+		grid-template-columns: minmax(0, 1fr) fit-content(40%);
+		align-items: center;
+	}
+
+	form-row:has(> form-unit) > :is(label, form-hint, form-error) {
+		grid-column: 1 / -1;
+	}
+
+	/* the way on lies over the end of the input, once there is something to go on with */
+	form-row:has(> .button-go) {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	form-row:has(> .button-go) > :not(.button-go) {
+		grid-column: 1 / -1;
+	}
+
+	form-row:has(> .button-go) > :is(input, .button-go) {
+		grid-row: 2;
+	}
+
+	form-row:has(> .button-go) > input:not([type="checkbox"]) {
+		padding-inline-end: 3em;
+	}
+
+	form-row > .button-go {
+		display: grid;
+		grid-column: 2;
+		z-index: 1;
+		place-content: center;
+		min-inline-size: 2.5em;
+	}
+
+	form-row > .button-go::after {
+		font-size: 0;
+	}
+
+	form-row > input:is(:placeholder-shown, :read-only) ~ .button-go {
+		display: none;
+	}
+
+	form-unit {
+		overflow-wrap: anywhere;
+	}
+
+	:is(form-row, form-search) > :is(input:not([type="checkbox"]), select, textarea) {
+		inline-size: 100%;
+		min-block-size: max(2.4em, var(--lt-clickable-sz));
+		padding: var(--lt-gap);
+		border: 1px solid;
+		border-radius: var(--lt-radius);
+		user-select: text;
+		-webkit-user-select: text;
+	}
+
+	/* a menu and a search have an arrow at their inline end, drawn in the colour of their text, with room kept for it */
+	:is(form-row > select, form-money select, form-search > input):not([multiple]) {
+		padding-inline-end: calc(var(--lt-gap) * 2 + 1em);
+		background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+		background-position: right calc(var(--lt-gap) + 0.35em) center, right var(--lt-gap) center;
+		background-size: 0.35em 0.35em;
+		background-repeat: no-repeat;
+	}
+
+	:is(form-row > select, form-money select, form-search > input):not([multiple]):dir(rtl) {
+		background-position: left var(--lt-gap) center, left calc(var(--lt-gap) + 0.35em) center;
+	}
+
+	/* in forced colours the browser draws its own arrow */
+	@media (forced-colors: active) {
+		:is(form-row > select, form-money select):not([multiple]) {
+			appearance: auto;
+			background-image: none;
+		}
+	}
+
+	form-row > textarea {
+		resize: vertical;
+	}
+
+	/* a long line of code scrolls inside its field */
+	form-row[data-kind="code"] > textarea {
+		font-family: ui-monospace, monospace;
+		overflow: auto;
+	}
+
+	form-row input[type="checkbox"], form-choice:not([data-shows="tabs"]) input {
+		appearance: auto;
+		inline-size: 1.4em;
+		block-size: 1.4em;
+	}
+
+	form-options, form-rows, form-list, form-item, form-group, form-choice, form-block {
+		display: grid;
+		gap: var(--lt-gap);
+		min-inline-size: 0;
+	}
+
+	/* an option: its input, its name, and the hint under the name */
+	:is(form-options, form-choice) > label {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-content: center;
+		align-items: center;
+		column-gap: var(--lt-gap);
+		min-block-size: 2.4em;
+		overflow-wrap: anywhere;
+		cursor: pointer;
+	}
+
+	:is(form-options, form-choice) > label > small {
+		grid-column: 2;
+	}
+
+	form-choice[data-shows="tabs"] {
+		display: flex;
+		flex-wrap: wrap;
+	}
+
+	form-choice[data-shows="tabs"] > label {
+		position: relative;
+		grid-template-columns: minmax(0, auto);
+		justify-content: center;
+		text-align: center;
+		padding-inline: var(--lt-gap);
+		border: 1px solid;
+		border-radius: var(--lt-radius);
+	}
+
+	form-choice[data-shows="tabs"] > label > small {
+		grid-column: 1;
+	}
+
+	/* out of sight, and still there for the keyboard and a screen reader */
+	form-choice[data-shows="tabs"] input {
+		position: absolute;
+		opacity: 0;
+		inline-size: 1px;
+		block-size: 1px;
+	}
+
+	/* options found by typing: the chosen ones first, then the input and the list under it */
+	form-search {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--lt-gap);
+		min-inline-size: 0;
+	}
+
+	form-search > :is(input, option-list, search-state) {
+		flex: 0 0 100%;
+		min-inline-size: 0;
+	}
+
+	search-state {
+		display: block;
+	}
+
+	/* empty it stays there for a screen reader, and takes no row */
+	search-state:has(> [hidden]) {
+		position: absolute;
+	}
+
+	/* the cross stands in the input before its arrow, and takes no room in the row */
+	form-search > .button-clear {
+		display: grid;
+		flex: none;
+		place-content: center;
+		align-self: center;
+		inline-size: 2em;
+		min-block-size: 2em;
+		margin-inline: calc(-3em - var(--lt-gap) * 3) calc(1em + var(--lt-gap) * 2);
+		cursor: pointer;
+	}
+
+	form-search > input:not([multiple]) {
+		padding-inline-end: calc(3em + var(--lt-gap) * 2);
+	}
+
+	form-search > .chosen-option {
+		display: flex;
+		align-items: center;
+		gap: var(--lt-gap);
+		min-block-size: max(2.4em, var(--lt-clickable-sz));
+		max-inline-size: 100%;
+		padding-inline: var(--lt-gap);
+		border: 1px solid;
+		border-radius: var(--lt-radius);
+		overflow-wrap: anywhere;
+		cursor: pointer;
+	}
+
+	/* the sign says that a press takes it out, and is no part of its name */
+	form-search > .chosen-option::after {
+		content: "×";
+		content: "×" / "";
+	}
+
+	option-list {
+		display: block;
+		max-block-size: 14em;
+		overflow-y: auto;
+		overflow-wrap: anywhere;
+		border: 1px solid;
+		border-radius: var(--lt-radius);
+	}
+
+	list-option {
+		display: grid;
+		align-content: center;
+		min-block-size: max(2.4em, var(--lt-clickable-sz));
+		padding: calc(var(--lt-gap) / 2) var(--lt-gap);
+		cursor: pointer;
+	}
+
+	search-none {
+		display: block;
+		padding-block: calc(var(--lt-gap) / 2);
+	}
+
+	search-none.fault {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--lt-gap);
+	}
+
+	/* options in a table: a long one scrolls in its own place, under a head that stays */
+	:is(form-options, form-choice)[data-shows="table"] {
+		display: block;
+		max-block-size: 24em;
+		overflow: auto;
+		overflow-wrap: break-word;
+	}
+
+	[data-shows="table"] > table {
+		inline-size: 100%;
+		border-collapse: collapse;
+	}
+
+	/* the height of a cell is the least one of its row */
+	[data-shows="table"] :is(th, td) {
+		block-size: max(2.4em, var(--lt-clickable-sz));
+		padding: calc(var(--lt-gap) / 2) var(--lt-gap);
+		text-align: start;
+		vertical-align: middle;
+		white-space: pre-line;
+		border-block-end: 1px solid;
+	}
+
+	[data-shows="table"] th {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 1;
+		background: var(--ui-back, Canvas);
+	}
+
+	[data-shows="table"] .row-pick {
+		inline-size: 1%;
+	}
+
+	[data-shows="table"] :is(th, td):is([data-kind="number"], [data-kind="bytes"], [data-kind="period"]) {
+		font-variant-numeric: tabular-nums;
+		text-align: end;
+	}
+
+	/* as a block a box stands in the middle of its row, not on the line of the text */
+	[data-shows="table"] input {
+		display: block;
+	}
+
+	[data-shows="table"] tbody > tr {
+		cursor: pointer;
+	}
+
+	[data-shows="table"] small {
+		display: block;
+	}
+
+	/* a press on a flag of a cell goes through it to its row */
+	[data-shows="table"] td:not(.row-pick) input:disabled {
+		pointer-events: none;
+	}
+
+	label.option-all {
+		display: flex;
+		align-items: center;
+		gap: var(--lt-gap);
+		min-block-size: max(2.4em, var(--lt-clickable-sz));
+		cursor: pointer;
+	}
+
+	/* in a head the word of the box for all is out of sight, and still its name */
+	label.option-all > option-name {
+		position: absolute;
+		opacity: 0;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+
+	/* On a narrow plane a row is a card with its input at the start, as a row of a table block is one. */
+	@container plane (inline-size < 480px) {
+		[data-shows="table"] > table, [data-shows="table"] > table > :is(thead, tbody), [data-shows="table"] tr {
+			display: block;
+		}
+
+		:is(form-options, form-choice)[data-shows="table"] {
+			overflow-wrap: anywhere;
+		}
+
+		/* of the head only the box for all is left */
+		[data-shows="table"] thead:not(:has(input)), [data-shows="table"] th:not(.row-pick) {
+			display: none;
+		}
+
+		[data-shows="table"] thead {
+			position: sticky;
+			inset-block-start: 0;
+			z-index: 1;
+			background: var(--ui-back, Canvas);
+		}
+
+		[data-shows="table"] th.row-pick {
+			display: block;
+			position: static;
+			inline-size: auto;
+		}
+
+		[data-shows="table"] label.option-all > option-name {
+			position: static;
+			opacity: 1;
+			inline-size: auto;
+			block-size: auto;
+		}
+
+		[data-shows="table"] tbody > tr {
+			position: relative;
+			min-block-size: max(2.4em, var(--lt-clickable-sz));
+			padding-block: calc(var(--lt-gap) / 2);
+			padding-inline-start: calc(1.4em + var(--lt-gap) * 2);
+			border-block-end: 1px solid;
+		}
+
+		[data-shows="table"] td {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: space-between;
+			column-gap: var(--lt-gap);
+			block-size: auto;
+			padding: calc(var(--lt-gap) / 4) 0;
+			border: 0;
+		}
+
+		[data-shows="table"] td > * {
+			min-inline-size: 0;
+		}
+
+		[data-shows="table"] td > small {
+			flex-basis: 100%;
+		}
+
+		[data-shows="table"] td.row-pick {
+			position: absolute;
+			inset-block-start: calc(var(--lt-gap) / 2);
+			inset-inline-start: var(--lt-gap);
+			inline-size: auto;
+		}
+
+		[data-shows="table"] td[data-column]::before {
+			content: attr(data-column);
+			flex: none;
+			max-inline-size: 45%;
+			opacity: .75;
+		}
+	}
+
+	form-item, form-group {
+		padding: var(--lt-gap);
+		border: 1px solid;
+		border-radius: var(--lt-radius);
+	}
+
+	/* a block that failed: its text, and the button that asks again */
+	form-block > p[role="alert"] {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--lt-gap);
+		overflow-wrap: anywhere;
+	}
+
+	form-copy, form-value {
+		display: block;
+		padding-block: calc(var(--lt-gap) / 2);
+		overflow-wrap: anywhere;
+	}
+
+	form-colour, form-address {
+		display: flex;
+		gap: var(--lt-gap);
+	}
+
+	:is(form-colour, form-address) > input {
+		min-block-size: var(--lt-clickable-sz);
+		border: 1px solid;
+		border-radius: var(--lt-radius);
+	}
+
+	form-colour > input[type="color"] {
+		inline-size: 3em;
+		cursor: pointer;
+	}
+
+	form-colour > input[type="text"], form-address > input {
+		flex: 1;
+		min-inline-size: 0;
+		padding: var(--lt-gap);
+		user-select: text;
+		-webkit-user-select: text;
+	}
+
+	form-week > week-day {
+		display: grid;
+		grid-template-columns: 7em minmax(0, 1fr);
+		gap: var(--lt-gap);
+		align-items: start;
+	}
+
+	/* tall enough for a finger, which draws along it and scrolls the page across it */
+	form-week week-bar {
+		block-size: 2em;
+		cursor: crosshair;
+		touch-action: pan-y;
+	}
+
+	form-week > week-day > form-rows {
+		grid-column: 2;
+	}
+
+	/* the two ends of one span of hours side by side, and their button after them */
+	form-week form-item {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--lt-gap);
+		align-items: end;
+	}
+
+	form-week form-item > form-row {
+		flex: 1 1 6em;
+	}
+
+	form-flag {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--lt-gap);
+		align-items: center;
+	}
+
+	form-span, form-period, form-money {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--lt-gap);
+	}
+
+	:is(form-span, form-period, form-money) > label {
+		display: flex;
+		flex: 1 1 8em;
+		gap: calc(var(--lt-gap) / 2);
+		align-items: center;
+		min-inline-size: 0;
+	}
+
+	/* the name of each part is only read aloud, so it takes no room */
+	form-money > label {
+		gap: 0;
+	}
+
+	form-money > .money-currency {
+		flex: none;
+	}
+
+	:is(form-span, form-period, form-money) :is(input, select) {
+		min-block-size: var(--lt-clickable-sz);
+		padding: var(--lt-gap);
+		border: 1px solid;
+		border-radius: var(--lt-radius);
+	}
+
+	:is(form-span, form-period, form-money) input {
+		flex: 1;
+		min-inline-size: 0;
+		inline-size: 100%;
+	}
+
+	/* a small picture beside the text, as the button that copies */
+	form-address > a {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		min-inline-size: var(--lt-clickable-sz);
+	}
+
+	form-address > a::after {
+		font-size: 0;
+	}
+
+	form-commands {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: var(--lt-gap);
+	}
+
+	form-message {
+		white-space: pre-line;
+	}
+}
+
+@layer mlt.state {
+	/* a picker always shows some colour, so it is faint until one is entered */
+	form-colour:has(> input[type=text]:placeholder-shown) > input[type=color] {
+		opacity: 0.25;
+	}
+
+	form-row [aria-invalid="true"]:is(input, select, textarea, form-choice, form-search, form-address, form-span, form-period, form-money) {
+		outline: 2px solid var(--ui-bad, #c22);
+	}
+
+	form-error, form-message, form-block > p[role="alert"] {
+		color: var(--ui-bad, #c22);
+	}
+
+	form-choice[data-shows="tabs"] > label:has(:checked) {
+		font-weight: bold;
+		box-shadow: inset 0 -0.2em var(--ui-accent, currentColor);
+	}
+
+	/* the input of a tab is out of sight, so its label shows the focus */
+	form-choice[data-shows="tabs"] > label:has(:focus-visible) {
+		outline: 2px solid var(--ui-accent, currentColor);
+		outline-offset: 2px;
+	}
+
+	list-option.active-option {
+		outline: 2px solid var(--ui-accent, currentColor);
+		outline-offset: -2px;
+	}
+
+	list-option[aria-selected="true"] > option-name {
+		font-weight: bold;
+	}
+
+	:is(form-options, form-choice) > label:has(:disabled), list-option[aria-disabled="true"], form-search > .chosen-option:disabled {
+		cursor: default;
+	}
+
+	/* the reason keeps its full ink, as that of an option does */
+	list-option[aria-disabled="true"] > option-name, form-search > .chosen-option:disabled {
+		opacity: 0.5;
+	}
+
+	/* the reason keeps its full ink, and the input of a tab stays out of sight */
+	:is(form-options, form-choice:not([data-shows="tabs"])) > label > input:disabled,
+	:is(form-options, form-choice) > label:has(:disabled) > option-name {
+		opacity: 0.5;
+	}
+
+	/* the chosen row, beside its ticked input: its name alone, so no other cell breaks its line at a press */
+	[data-shows="table"] tr:has(> .row-pick > input:checked) option-name {
+		font-weight: bold;
+	}
+
+	[data-shows="table"] tr:has(> .row-pick > input:disabled) {
+		cursor: default;
+	}
+
+	/* the reason keeps its full ink, as that of an option does */
+	[data-shows="table"] tr:has(> .row-pick > input:disabled) :is(.row-pick > input, option-name) {
+		opacity: 0.5;
+	}
+
+	form[data-form] button[aria-disabled="true"] {
+		opacity: 0.5;
+		cursor: default;
+	}
+}

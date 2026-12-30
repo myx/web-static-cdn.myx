@@ -1,0 +1,580 @@
+@charset "UTF-8";
+
+/* Where the parts of a block stand. Colours come from the look, sizes from mlt.css. */
+
+@layer mlt.reset, mlt.metrics, mlt.layout, mlt.state, mlt.motion;
+
+@layer mlt.layout {
+	view-block {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: calc(var(--lt-gap) / 2);
+		overflow-wrap: anywhere;
+		user-select: text;
+		-webkit-user-select: text;
+	}
+
+	view-block > p {
+		white-space: pre-line;
+	}
+
+	view-block[data-kind="markdown"] > p {
+		white-space: normal;
+	}
+
+	/* the contents of a long text stand above it, and beside it where there is room */
+	text-parts, text-body {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: calc(var(--lt-gap) / 2);
+	}
+
+	/* it stays in sight while the text goes by under it */
+	text-parts > search-field {
+		position: sticky;
+		z-index: 1;
+		inset-block-start: 0;
+	}
+
+	text-parts > search-field ~ text-body * {
+		scroll-margin-block-start: 3em;
+	}
+
+	text-body .part-link {
+		display: inline;
+		padding: 0;
+		font: inherit;
+		color: inherit;
+		text-align: start;
+		text-decoration: underline;
+		background: none;
+		border: 0;
+		box-shadow: none;
+		cursor: pointer;
+	}
+
+	text-body value-copy {
+		align-items: start;
+	}
+
+	text-parts > nav {
+		max-block-size: 12em;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	text-parts > nav::before {
+		font-size: .85em;
+		opacity: .75;
+	}
+
+	text-parts > nav > ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	text-parts > nav button {
+		inline-size: 100%;
+		padding-block: .25em;
+		text-align: start;
+	}
+
+	text-parts .h4 { padding-inline-start: 1em; }
+	text-parts .h5 { padding-inline-start: 2em; }
+	text-parts .h6 { padding-inline-start: 3em; }
+
+	@container plane (inline-size > 900px) {
+		text-parts {
+			grid-template-columns: minmax(0, 1fr) minmax(10em, 16em);
+			gap: 1.5em;
+			align-items: start;
+		}
+
+		text-parts > :is(search-field, text-body) {
+			grid-column: 1;
+		}
+
+		text-parts > nav {
+			position: sticky;
+			inset-block-start: 0;
+			grid-area: 1 / 2 / span 2;
+			max-block-size: 80vh;
+		}
+
+		text-body {
+			grid-area: 1 / 1;
+		}
+	}
+
+	view-block[data-kind="record"] > dl, view-block[data-kind="record"] > details > dl {
+		display: grid;
+		grid-template-columns: max-content minmax(0, 1fr);
+		gap: calc(var(--lt-gap) / 2) calc(var(--lt-gap) * 2);
+	}
+
+	view-block dt {
+		opacity: .75;
+	}
+
+	view-block dt.marked, view-block dt.marked + dd {
+		font-weight: bold;
+		opacity: 1;
+	}
+
+	/* a hint stands on a line of its own, below what it explains */
+	view-block dd > small {
+		display: block;
+		font-weight: normal;
+		opacity: .75;
+	}
+
+	view-block[data-kind="link"] > a {
+		justify-self: start;
+	}
+
+	/* the picture of an icon is the application's, its place in a line of text is here */
+	view-block :is(a, b, dt, [role="tab"])[data-icon]::before {
+		display: inline-block;
+		margin-inline-end: .4em;
+		vertical-align: text-bottom;
+	}
+
+	/* tabs that do not fit scroll in their own line */
+	tab-list {
+		display: flex;
+		gap: calc(var(--lt-gap) / 2);
+		overflow-x: auto;
+		border-block-end: 1px solid;
+	}
+
+	tab-list > button {
+		flex: none;
+		padding: calc(var(--lt-gap) / 2) var(--lt-gap);
+	}
+
+	tab-list > button[aria-selected="true"] {
+		font-weight: bold;
+		box-shadow: inset 0 -.2em var(--ui-accent, currentColor);
+	}
+
+	tab-page:not([hidden]) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: calc(var(--lt-gap) / 2);
+	}
+
+	/* a column is never narrower than its share of the wanted number, nor than a line that can be read */
+	block-columns {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, max(12em, (100% - (var(--lt-columns) - 1) * var(--lt-gap)) / var(--lt-columns))), 1fr));
+		align-items: start;
+		gap: var(--lt-gap);
+	}
+
+	message-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: calc(var(--lt-gap) / 2);
+	}
+
+	block-value {
+		display: block;
+	}
+
+	block-items > details[open] {
+		flex-basis: 100%;
+	}
+
+	bars-groupings {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--lt-gap);
+	}
+
+	bars-moment {
+		margin-block-end: .4em;
+		font-weight: 600;
+	}
+
+	/* the scale beside the plot, and the first and the last day below it */
+	bars-frame {
+		display: grid;
+		grid-template-columns: max-content minmax(0, 1fr);
+		gap: .3em var(--lt-gap);
+	}
+
+	bars-scale {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		margin-block: -.6em;
+		font-size: .85em;
+		line-height: 1.2;
+		text-align: end;
+		font-variant-numeric: tabular-nums;
+	}
+
+	bars-plot {
+		display: flex;
+		justify-content: space-between;
+		grid-area: 1 / 2;
+		block-size: 12em;
+		touch-action: pan-y;
+	}
+
+	bars-lines {
+		display: flex;
+		grid-area: 1 / 2;
+		flex-direction: column;
+		justify-content: space-between;
+	}
+
+	bars-lines > i {
+		block-size: 0;
+		border-block-start: 1px solid;
+	}
+
+	/* the whole height of a day answers the pointer, the bar inside is thin */
+	bars-day {
+		display: flex;
+		flex: 1;
+		flex-direction: column-reverse;
+		align-items: center;
+		min-inline-size: 0;
+	}
+
+	bars-day > i {
+		box-sizing: border-box;
+		inline-size: 70%;
+		max-inline-size: 24px;
+		border-block-start: 2px solid transparent;
+		background-clip: padding-box;
+	}
+
+	bars-day > i:last-child {
+		border-start-start-radius: 4px;
+		border-start-end-radius: 4px;
+	}
+
+	/* the colour is what a mark says, so it stays on paper and under forced colours */
+	[data-series] {
+		forced-color-adjust: none;
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+
+	bars-plot:has(.pointed) > bars-day:not(.pointed) {
+		opacity: .45;
+	}
+
+	bars-edges {
+		display: flex;
+		grid-column: 2;
+		justify-content: space-between;
+		font-size: .85em;
+	}
+
+	bars-legend > ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: .3em 1.5em;
+		padding: 0;
+		margin: 0;
+		list-style: none;
+	}
+
+	bars-legend li {
+		display: flex;
+		gap: .4em;
+		align-items: center;
+	}
+
+	bars-legend li > i {
+		flex: none;
+		inline-size: .8em;
+		block-size: .8em;
+		border-radius: 2px;
+	}
+
+	bars-table {
+		display: block;
+		overflow: auto;
+		max-block-size: 24em;
+	}
+
+	bars-table :is(th, td) {
+		padding: .2em .6em;
+		white-space: nowrap;
+		text-align: end;
+		font-variant-numeric: tabular-nums;
+	}
+
+	line-head {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 .6em;
+		align-items: baseline;
+	}
+
+	line-value {
+		font-size: 1.3em;
+		font-weight: 600;
+	}
+
+	/* room for the mark at the ends and at the top. A line goes from left to right in every language, as its places are counted */
+	line-plot {
+		position: relative;
+		display: block;
+		block-size: 3em;
+		margin: .5em;
+		direction: ltr;
+		touch-action: pan-y;
+	}
+
+	line-plot > svg {
+		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+		overflow: visible;
+	}
+
+	line-plot path {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2px;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		vector-effect: non-scaling-stroke;
+	}
+
+	line-plot > i {
+		position: absolute;
+		inline-size: 8px;
+		block-size: 8px;
+		margin: -4px;
+		border-radius: 50%;
+		pointer-events: none;
+	}
+
+	line-edges {
+		display: flex;
+		justify-content: space-between;
+		direction: ltr;
+		font-size: .85em;
+	}
+
+	line-table {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+
+	setting-list {
+		display: grid;
+		gap: var(--lt-gap);
+	}
+
+	setting-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: calc(var(--lt-gap) / 2) var(--lt-gap);
+		align-items: baseline;
+		padding: var(--lt-gap);
+		border-inline-start: .3em solid transparent;
+	}
+
+	setting-row > b {
+		flex: 1 1 12em;
+	}
+
+	setting-row > setting-value {
+		overflow-wrap: anywhere;
+	}
+
+	setting-row > :is(setting-source, setting-default, small) {
+		font-size: .85em;
+	}
+
+	setting-row > :is(small, block-items) {
+		flex-basis: 100%;
+	}
+
+	block-items > button:is([data-i], [data-icon]) {
+		display: flex;
+		gap: .4em;
+		align-items: center;
+	}
+
+	view-block block-items, view-block[data-kind="figures"] > dl {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--lt-gap);
+	}
+
+	view-block[data-kind="figures"] > dl > div {
+		display: grid;
+		align-content: start;
+		flex: 1 1 8em;
+		padding: var(--lt-gap);
+		border: 1px solid;
+		border-radius: var(--lt-radius);
+	}
+
+	view-block[data-kind="figures"] dd {
+		order: -1;
+		font-size: 1.8em;
+		line-height: 1.2;
+	}
+
+	view-block[data-kind="figures"] dd.note {
+		order: 1;
+		font-size: .85em;
+	}
+
+	/* a table fills the line, and a wider one scrolls in its own place */
+	block-table {
+		display: block;
+		overflow-x: auto;
+	}
+
+	view-block table {
+		inline-size: 100%;
+		border-collapse: collapse;
+	}
+
+	view-block :is(th, td) {
+		padding: calc(var(--lt-gap) / 2) var(--lt-gap);
+		text-align: start;
+		vertical-align: top;
+		border-block-end: 1px solid;
+	}
+
+	/* a value keeps its line, and the head of its column wraps between its words */
+	view-block[data-kind="table"] td {
+		white-space: pre;
+	}
+
+	view-block[data-kind="table"] th {
+		overflow-wrap: normal;
+	}
+
+	view-block :is(th, td):is([data-kind="number"], [data-kind="bytes"], [data-kind="period"]) {
+		font-variant-numeric: tabular-nums;
+		text-align: end;
+	}
+
+	/* a block inside a cell wraps its texts, though the cell does not */
+	td > view-block {
+		min-inline-size: 12em;
+		white-space: normal;
+	}
+
+	view-block td.row-menu {
+		position: sticky;
+		inset-inline-end: 0;
+	}
+
+	view-block[data-kind="chart"] :is(th, td) {
+		border: 0;
+		font-weight: inherit;
+		vertical-align: middle;
+	}
+
+	view-block[data-kind="chart"] :is(th, td:last-child) {
+		inline-size: 1%;
+		white-space: nowrap;
+	}
+
+	view-block[data-kind="chart"] td:last-child {
+		font-variant-numeric: tabular-nums;
+		text-align: end;
+	}
+
+	chart-bar {
+		display: block;
+		min-inline-size: 1px;
+		block-size: .9em;
+		background: currentColor;
+		border-start-end-radius: 4px;
+		border-end-end-radius: 4px;
+	}
+
+	view-block :is(ul, ol) {
+		display: grid;
+		gap: calc(var(--lt-gap) / 4);
+		padding-inline-start: 1.6em;
+	}
+
+	view-block li.open {
+		list-style-type: "\2610  ";
+	}
+
+	view-block li.done {
+		list-style-type: "\2611  ";
+	}
+
+	view-block blockquote {
+		display: grid;
+		gap: calc(var(--lt-gap) / 2);
+		padding-inline-start: var(--lt-gap);
+		border-inline-start: 3px solid;
+	}
+
+	view-block pre {
+		max-inline-size: 100%;
+		overflow-x: auto;
+		padding: var(--lt-gap);
+		overflow-wrap: normal;
+	}
+
+	view-block summary {
+		padding-block: calc(var(--lt-gap) / 2);
+		cursor: pointer;
+	}
+
+	/* On a narrow plane a row is a small card, each value beside the name of its column, so its menu never leaves the screen. */
+	@container plane (inline-size < 480px) {
+		block-table > table, block-table > table > tbody, block-table > table > tbody > tr {
+			display: block;
+		}
+
+		block-table > table > thead {
+			display: none;
+		}
+
+		block-table > table > tbody > tr {
+			padding-block: calc(var(--lt-gap) / 2);
+			border-block-end: 1px solid;
+		}
+
+		view-block block-table > table > tbody > tr > td {
+			display: flex;
+			justify-content: space-between;
+			gap: var(--lt-gap);
+			padding: calc(var(--lt-gap) / 4) 0;
+			border: 0;
+			white-space: pre-line;
+		}
+
+		td > view-block {
+			flex: 1;
+			min-inline-size: 0;
+		}
+
+		/* a picture gives way to the name of its column */
+		td > img {
+			min-inline-size: 0;
+		}
+
+		view-block td[data-column]::before {
+			content: attr(data-column);
+			flex: none;
+			max-inline-size: 45%;
+			opacity: .75;
+		}
+	}
+}

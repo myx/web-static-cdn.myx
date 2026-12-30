@@ -1,0 +1,2375 @@
+@charset "UTF-8";
+
+/* mlt261 -- layout vocabulary. No branding, no copy: a look stylesheet supplies those.
+   A consumer's own rules go in a layer after these and win without specificity fights. */
+
+@layer mlt.reset, mlt.metrics, mlt.layout, mlt.state, mlt.motion;
+
+@layer mlt.reset {
+	/* margin only, never padding: zeroing padding flattens nested-list indentation */
+	* {
+		margin: 0;
+	}
+
+	*, *::before, *::after {
+		box-sizing: border-box;
+	}
+
+	html {
+		color-scheme: light dark;
+		text-size-adjust: 100%;
+		-webkit-text-size-adjust: 100%;
+		text-rendering: optimizeLegibility;
+	}
+
+	html, body {
+		height: 100%;
+		overflow: hidden;
+	}
+
+	img, svg, video {
+		max-width: 100%;
+	}
+
+	svg {
+		fill: currentColor;
+	}
+
+	button, input, select, textarea {
+		font: inherit;
+		color: inherit;
+		background: none;
+		border: none;
+		appearance: none;
+	}
+
+	:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
+	}
+
+	[hidden] {
+		display: none !important;
+	}
+}
+
+@layer mlt.metrics {
+	/* Sizing follows the input device, in physical units. A tap target is a finger wide
+	   because a finger is that wide -- not because the viewport crossed a breakpoint. */
+
+	@property --lt-clickable-sz {
+		syntax: "<length>";
+		inherits: true;
+		initial-value: 10mm;
+	}
+
+	@property --lt-readable-sz {
+		syntax: "<length>";
+		inherits: true;
+		initial-value: 6mm;
+	}
+
+	:root {
+		--lt-safe-top: env(safe-area-inset-top, 0px);
+		--lt-safe-bottom: env(safe-area-inset-bottom, 0px);
+		--lt-safe-left: env(safe-area-inset-left, 0px);
+		--lt-safe-right: env(safe-area-inset-right, 0px);
+
+		--lt-mode: "other";
+		--lt-clickable-sz: 10mm;
+		--lt-readable-sz: 6mm;
+
+		--lt-head-height: 2.8em;
+		--lt-right-context-sz: 0;
+		/* The side of the context pane, for a skin to set: 0 the end of the line, 1 its start. */
+		--lt-pane-start: 0;
+		--lt-pane-open: 0;
+		/* The width of a pane that may lie over the page: a tenth more below 800 px, where it does. */
+		--lt-pane-size: max(5rem + 8cqi, min(5.5rem + 8.8cqi, (800px - 100cqi) * 1000));
+		--lt-gap: 0.4em;
+		--lt-radius: 0.25em;
+	}
+
+	@media (pointer: coarse) {
+		:root {
+			--lt-mode: "coarse";
+			--lt-clickable-sz: calc(0.8vmin + 7mm);
+			--lt-readable-sz: calc(0.65vmax + 0.9vmin + 1mm + 2pt);
+		}
+	}
+
+	@media (pointer: fine) {
+		:root {
+			--lt-mode: "fine";
+			--lt-clickable-sz: calc(0.25vw + 0.45vmin + 4mm + 6pt);
+			--lt-readable-sz: calc(0.17vmax + 0.6vmin + 1.5mm + 4pt);
+		}
+	}
+
+	@media (pointer: none) {
+		:root {
+			--lt-mode: "none";
+			--lt-clickable-sz: calc(0.75vmin + 8mm);
+			--lt-readable-sz: calc(0.85vh + 0.85vmin + 1mm);
+		}
+	}
+
+	:root {
+		--lt-weighted-sz: calc((0.5 * var(--lt-clickable-sz) + 1.5 * var(--lt-readable-sz)) / 2);
+	}
+
+	html {
+		font-size: var(--lt-clickable-sz);
+	}
+
+	body {
+		font-size: var(--lt-readable-sz);
+		line-height: 1.3;
+	}
+
+	.-lt-clickable-font-size { font-size: var(--lt-clickable-sz); }
+	.-lt-readable-font-size { font-size: var(--lt-readable-sz); }
+	.-lt-weighted-font-size { font-size: var(--lt-weighted-sz); }
+}
+
+@layer mlt.layout {
+	body {
+		position: relative;
+		width: 100%;
+		height: 100dvh;
+	}
+
+	plane {
+		container: plane / inline-size;
+		--lt-line-way: 1;
+		--lt-safe-start: var(--lt-safe-left);
+		--lt-safe-end: var(--lt-safe-right);
+
+		position: absolute;
+		inset: 0;
+		display: block;
+		/* clip, not hidden: a hidden overflow is still scrolled by the browser when it brings a node in sight */
+		overflow: clip;
+
+		user-select: none;
+		-webkit-user-select: none;
+		overscroll-behavior: contain;
+		touch-action: manipulation;
+		-webkit-touch-callout: none;
+	}
+
+	plane:dir(rtl) {
+		--lt-line-way: -1;
+		--lt-safe-start: var(--lt-safe-right);
+		--lt-safe-end: var(--lt-safe-left);
+	}
+
+	/* The context pane's width is a CSS decision. JS only reads it back. */
+	plane:has(> context-screen.-lt-open) {
+		--lt-pane-open: 1;
+		--lt-right-context-sz: min(22rem, 80cqi);
+	}
+
+	screen, modal-screen {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+
+		display: flex;
+		flex-flow: column nowrap;
+		align-items: center;
+		justify-content: center;
+
+		overflow: hidden;
+	}
+
+	screen {
+		padding-inline-start: calc(var(--lt-right-context-sz) * var(--lt-pane-start));
+		padding-inline-end: calc(var(--lt-right-context-sz) * (1 - var(--lt-pane-start)));
+		/* the room beside a notch, none on the side where an open pane stands */
+		--lt-room-start: calc(var(--lt-safe-start) * (1 - var(--lt-pane-open) * var(--lt-pane-start)));
+		--lt-room-end: calc(var(--lt-safe-end) * (1 - var(--lt-pane-open) * (1 - var(--lt-pane-start))));
+	}
+
+	screen-head, modal-head {
+		flex: none;
+		z-index: 5;
+
+		display: flex;
+		align-items: center;
+		gap: var(--lt-gap);
+
+		width: 100%;
+		min-height: var(--lt-head-height);
+		padding: var(--lt-gap);
+		font-size: 0.5rem;
+		white-space: nowrap;
+	}
+
+	screen-head {
+		padding-block-start: calc(var(--lt-gap) + var(--lt-safe-top));
+		padding-inline-start: calc(var(--lt-gap) + var(--lt-room-start));
+		padding-inline-end: calc(var(--lt-gap) + var(--lt-room-end));
+	}
+
+	header-logo {
+		flex: none;
+		display: block;
+		block-size: 2em;
+		inline-size: 2em;
+		background: var(--ui-logo-mark, var(--ui-logo, none)) center / contain no-repeat;
+	}
+
+	/* Sized by the plane it sits in, not by the viewport: a plane in a split layout
+	   gets the narrow logo without anything telling it the window is wide. */
+	@container plane (inline-size > 30rem) {
+		header-logo {
+			inline-size: 7em;
+			background-image: var(--ui-logo, var(--ui-logo-mark, none));
+		}
+	}
+
+	@container plane (inline-size > 48rem) {
+		header-logo { inline-size: 9em; }
+	}
+
+	/* nothing else needs the room, so the long one stands there at any width */
+	header-logo:is(:only-child, :has(+ header-body:empty)) {
+		inline-size: 9em;
+		background-image: var(--ui-logo, var(--ui-logo-mark, none));
+		background-position-x: left;
+
+		&:dir(rtl) { background-position-x: right; }
+	}
+
+	header-body {
+		flex: 1 1 auto;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	header-side {
+		flex: none;
+		display: flex;
+		align-items: center;
+		gap: var(--lt-gap);
+	}
+
+	header-side > button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-inline-size: 2.4em;
+		min-block-size: 2.4em;
+		border-radius: var(--lt-radius);
+	}
+
+	/* in a head the picture is enough, and the word stays the name of the button */
+	header-side > button[data-i]:not(.worded)::after {
+		font-size: 0;
+	}
+
+	/* the reason is in the title there */
+	header-side menu-refusal {
+		display: none;
+	}
+
+	/* The picture of a thing stands in ::before, and its words in ::after. A name with no picture has a neutral one, until an application gives its own. */
+	[data-i]::before, [data-icon]::before {
+		content: "";
+		flex: none;
+		inline-size: 1.25em;
+		block-size: 1.25em;
+		background: currentColor;
+		mask: url(i/unknown.svg) center / contain no-repeat;
+	}
+
+	:is([data-i="account"], [data-icon="account"])::before { mask-image: url(i/account.svg); }
+	:is([data-i="group"], [data-icon="group"])::before { mask-image: url(i/group.svg); }
+	:is([data-i="person"], [data-icon="person"])::before { mask-image: url(i/person.svg); }
+	:is([data-i="add"], [data-icon="add"])::before { mask-image: url(i/add.svg); }
+	:is([data-i="back"], [data-icon="back"])::before { mask-image: url(i/back.svg); }
+	:is([data-i="newest"], [data-icon="newest"])::before { mask-image: url(i/newest.svg); }
+	:is([data-i="next"], [data-icon="next"])::before { mask-image: url(i/next.svg); }
+	:is([data-i="stop"], [data-icon="stop"])::before { mask-image: url(i/stop.svg); }
+	:is([data-i="drag"], [data-icon="drag"])::before { mask-image: url(i/drag.svg); }
+	:is([data-i="turn"], [data-icon="turn"])::before { mask-image: url(i/turn.svg); }
+	:is([data-i="run"], [data-icon="run"])::before { mask-image: url(i/run.svg); }
+	:is([data-i="to-do"], [data-icon="to-do"])::before { mask-image: url(i/to-do.svg); }
+	:is([data-i="send"], [data-icon="send"])::before { mask-image: url(i/send.svg); }
+	:is([data-i="check"], [data-icon="check"])::before { mask-image: url(i/check.svg); }
+	:is([data-i="close"], [data-icon="close"])::before { mask-image: url(i/close.svg); }
+	:is([data-i="connect"], [data-icon="connect"])::before { mask-image: url(i/connect.svg); }
+	:is([data-i="copy"], [data-icon="copy"])::before { mask-image: url(i/copy.svg); }
+	:is([data-i="info"], [data-icon="info"])::before { mask-image: url(i/info.svg); }
+	:is([data-i="install"], [data-icon="install"])::before { mask-image: url(i/install.svg); }
+	:is([data-i="key"], [data-icon="key"])::before { mask-image: url(i/key.svg); }
+	:is([data-i="link"], [data-icon="link"])::before { mask-image: url(i/link.svg); }
+	:is([data-i="logout"], [data-icon="logout"])::before { mask-image: url(i/logout.svg); }
+	:is([data-i="menu"], [data-icon="menu"])::before { mask-image: url(i/menu.svg); }
+	:is([data-i="more"], [data-icon="more"])::before { mask-image: url(i/more.svg); }
+	:is([data-i="offline"], [data-icon="offline"])::before { mask-image: url(i/offline.svg); }
+	:is([data-i="open"], [data-icon="open"])::before { mask-image: url(i/open.svg); }
+	:is([data-i="open-tab"], [data-icon="open-tab"])::before { mask-image: url(i/open-tab.svg); }
+	:is([data-i="question"], [data-icon="question"])::before { mask-image: url(i/question.svg); }
+	:is([data-i="remove"], [data-icon="remove"])::before { mask-image: url(i/remove.svg); }
+	:is([data-i="retry"], [data-icon="retry"])::before { mask-image: url(i/retry.svg); }
+	:is([data-i="search"], [data-icon="search"])::before { mask-image: url(i/search.svg); }
+	:is([data-i="warn"], [data-icon="warn"])::before { mask-image: url(i/warn.svg); }
+
+	screen-body, modal-body {
+		flex: 1 1 auto;
+		display: flex;
+		flex-flow: column nowrap;
+		inline-size: 100%;
+		min-block-size: 0;
+		padding-block-end: var(--lt-safe-bottom);
+	}
+
+	screen-body {
+		padding-inline: var(--lt-room-start) var(--lt-room-end);
+	}
+
+	view-image {
+		display: block;
+		margin: auto;
+		inline-size: min(50cqi, 60%);
+		aspect-ratio: 1;
+		background: center / contain no-repeat;
+	}
+
+	view-image[data-i] {
+		flex: none;
+		inline-size: 7em;
+		margin: 0 auto;
+	}
+
+	/* with the text below it, it stands in the middle of a screen */
+	screen-body > view-image[data-i] {
+		margin-block-start: auto;
+	}
+
+	modal-body > view-image[data-i] {
+		inline-size: 5em;
+	}
+
+	view-image[data-i]::before {
+		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+	}
+
+	/* the page of another address fills its place, and a picture stands there until it comes */
+	view-frame {
+		position: relative;
+		display: flex;
+		flex: 1;
+		align-self: stretch;
+		min-inline-size: 0;
+		min-block-size: 0;
+	}
+
+	view-frame > iframe {
+		flex: 1;
+		inline-size: 100%;
+		min-inline-size: 0;
+		block-size: 100%;
+		border: 0;
+	}
+
+	/* on a narrow plane the menu is behind the page, so a way to it stands at the edge */
+	view-frame > button {
+		display: none;
+		position: absolute;
+		inset-block-start: 33%;
+		inset-inline-end: 0;
+		z-index: 1;
+		place-content: center;
+		min-inline-size: var(--lt-clickable-sz);
+		min-block-size: calc(var(--lt-clickable-sz) * 1.5);
+		color: var(--ui-ink, CanvasText);
+		background-color: var(--ui-back, Canvas);
+		border-start-start-radius: 2em;
+		border-end-start-radius: 2em;
+		opacity: .5;
+	}
+
+	view-frame > button:is(:hover, :focus-visible, :active) {
+		opacity: 1;
+	}
+
+	view-frame > button::after {
+		font-size: 0;
+	}
+
+	@container plane (inline-size < 800px) {
+		view-frame > button {
+			display: grid;
+		}
+	}
+
+	view-frame[data-i]::before {
+		position: absolute;
+		inset: 0;
+		margin: auto;
+		inline-size: 5em;
+		block-size: 5em;
+		pointer-events: none;
+	}
+
+	view-frame[data-i]:not([aria-busy="true"])::before {
+		display: none;
+	}
+
+	/* a search field of a head, with its picture inside */
+	search-field {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: var(--lt-gap);
+		min-inline-size: 0;
+		padding-inline: .7em;
+		border: 1px solid;
+		border-radius: 2em;
+	}
+
+	search-field > input {
+		flex: 1;
+		min-inline-size: 0;
+		min-block-size: 2em;
+		color: inherit;
+		background: none;
+		border: 0;
+		outline: 0;
+	}
+
+	/* a broken line with the word "or", between two ways */
+	or-line {
+		display: flex;
+		align-items: center;
+		gap: calc(var(--lt-gap) * 2);
+		padding-block: var(--lt-gap);
+	}
+
+	or-line::before, or-line::after {
+		content: "";
+		flex: 1;
+		border-block-start: 1px dashed;
+	}
+
+	view-text {
+		display: block;
+		inline-size: 90%;
+		margin: 0.2em auto auto;
+		min-block-size: 1em;
+		text-align: center;
+	}
+
+	view-detail:not(:empty) {
+		display: block;
+		margin: 0.75em auto auto;
+		padding: 0.3em;
+		text-align: start;
+		border: 1px dotted currentColor;
+		border-radius: var(--lt-radius);
+	}
+
+	view-commands {
+		flex: none;
+		display: flex;
+		flex-flow: row wrap;
+		align-items: center;
+		justify-content: center;
+		gap: var(--lt-gap);
+		inline-size: 100%;
+		padding: var(--lt-gap);
+	}
+
+	:is(view-commands, form-commands) > :is(button, a) {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: .5em;
+	}
+
+	view-commands > button {
+		min-block-size: var(--lt-clickable-sz);
+		min-inline-size: var(--lt-clickable-sz);
+		padding: 0 0.6em;
+		border-radius: var(--lt-radius);
+		cursor: pointer;
+	}
+
+	/* A commands row holding nothing visible takes no space and needs no JS to hide it. */
+	view-commands:not(:has(> *:not(.ui-hide):not(spacer))) {
+		display: none;
+	}
+
+	spacer {
+		flex: 1 1 0;
+		display: block;
+	}
+
+	modal-plane {
+		position: absolute;
+		inset: 0;
+		z-index: 900;
+		display: block;
+		background-color: rgb(0 0 0 / 0.45);
+	}
+
+	modal-screen {
+		position: absolute;
+		inset: 0;
+		z-index: 1000;
+
+		block-size: fit-content;
+		inline-size: fit-content;
+		min-inline-size: min(20em, 92cqi);
+		max-inline-size: min(34em, 92cqi);
+		max-block-size: 88dvh;
+		margin: auto;
+		border-radius: var(--lt-radius);
+		overflow: hidden;
+	}
+
+	modal-body {
+		padding: var(--lt-gap);
+		overflow: hidden auto;
+	}
+
+	modal-body > view-text {
+		inline-size: 100%;
+		min-block-size: auto;
+		margin: 0;
+	}
+
+	/* The box of an item: a button in a list, or a pane-block to read. A skin colours it. */
+	index-list {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(16em, 100%), 1fr));
+		align-content: start;
+		gap: .55em;
+		padding: .6em;
+	}
+
+	/* The head of a kind of things in a list: its name, which may be pressed, and their number. */
+	index-header {
+		grid-column: 1 / -1;
+		display: flex;
+		align-items: center;
+		gap: .5em;
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 2;
+		min-block-size: 2.4em;
+	}
+
+	index-header > .fold {
+		flex: 1;
+		min-inline-size: 0;
+		min-block-size: 2.2em;
+		font-weight: inherit;
+		text-align: start;
+		overflow-wrap: anywhere;
+	}
+
+	index-header > small {
+		opacity: .7;
+	}
+
+	index-header[aria-busy="true"] > .fold {
+		opacity: .55;
+	}
+
+	index-header > .fold[aria-pressed="true"] {
+		text-decoration: underline;
+		text-underline-offset: .25em;
+	}
+
+	/* a command of the list stands at the end of its head, as a picture, with its word to hear */
+	index-header > button:not(.fold) {
+		display: grid;
+		flex: none;
+		place-content: center;
+		min-inline-size: 2em;
+		min-block-size: 2em;
+	}
+
+	index-header > button:not(.fold)::after {
+		font-size: 0;
+	}
+
+	index-header:not(:has(> .fold)) > button:first-of-type {
+		margin-inline-start: auto;
+	}
+
+	/* a list says that it is empty only where the application knows that it is */
+	index-list[data-none]:empty::after {
+		grid-column: 1 / -1;
+		padding: 1em;
+		text-align: center;
+		opacity: .6;
+	}
+
+	:is(index-list, calendar-fault) > :is(find-fault, .find-none) {
+		grid-column: 1 / -1;
+	}
+
+	find-fault {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: .5em 1em;
+	}
+
+	find-fault > button {
+		display: inline-flex;
+		align-items: center;
+		gap: .5em;
+		padding-inline: .8em;
+	}
+
+	search-field > .count {
+		flex: none;
+	}
+
+	search-field > button {
+		display: grid;
+		flex: none;
+		place-content: center;
+		min-inline-size: 2em;
+		min-block-size: 2em;
+	}
+
+	/* the picture is enough there, and the word stays the name of the button */
+	:is(search-field, form-search) > button:not(.chosen-option)::after {
+		font-size: 0;
+	}
+
+	:is(search-field, form-search):has(> input:is(:placeholder-shown, :read-only)) > .button-clear {
+		display: none;
+	}
+
+	/* the browser's own mark to clear would be a second one */
+	search-field > input::-webkit-search-cancel-button {
+		display: none;
+	}
+
+	/* A table of records: its filters, what is done with the picked rows, the rows, and the way to more. */
+	record-table {
+		display: grid;
+		gap: var(--lt-gap);
+		min-inline-size: 0;
+	}
+
+	record-table > button {
+		justify-self: center;
+	}
+
+	:is(record-bar, picked-bar, picked-acts, record-fault, record-order) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: calc(var(--lt-gap) / 2) var(--lt-gap);
+		align-items: center;
+	}
+
+	record-bar > search-field {
+		flex: 1 1 10em;
+		max-inline-size: 20em;
+	}
+
+	record-table :is(select, input[type="checkbox"]) {
+		appearance: auto;
+	}
+
+	record-bar select {
+		min-block-size: 2em;
+	}
+
+	record-table button[data-i] {
+		display: inline-flex;
+		gap: .4em;
+		align-items: center;
+	}
+
+	record-count {
+		margin-inline-start: auto;
+	}
+
+	record-order {
+		display: none;
+	}
+
+	/* the words are to hear */
+	:is(label.pick-all, .button-turn-order, .row-menu > button[data-i])::after {
+		font-size: 0;
+	}
+
+	:is(label.pick-all, .row-pick) > input {
+		min-inline-size: 1.3em;
+		min-block-size: 1.3em;
+	}
+
+	/* a table wider than its place scrolls there */
+	record-rows {
+		display: block;
+		min-inline-size: 0;
+		overflow-x: auto;
+	}
+
+	record-rows > table {
+		inline-size: 100%;
+		border-collapse: collapse;
+	}
+
+	record-rows :is(th, td) {
+		padding: calc(var(--lt-gap) / 2) var(--lt-gap);
+		text-align: start;
+		vertical-align: top;
+		border-block-end: 1px solid;
+	}
+
+	record-rows td {
+		white-space: pre-line;
+	}
+
+	record-rows :is(th, td):is([data-kind="number"], [data-kind="bytes"], [data-kind="period"], [data-kind="money"], [data-kind="percent"]) {
+		font-variant-numeric: tabular-nums;
+		text-align: end;
+	}
+
+	record-rows :is(th, td:not(.row-menu)) > button {
+		padding: 0;
+		font: inherit;
+		color: inherit;
+		text-align: inherit;
+		background: none;
+		border: 0;
+		box-shadow: none;
+	}
+
+	:is(record-order, .row-menu) > button[data-i] {
+		justify-content: center;
+		min-inline-size: 2em;
+		min-block-size: 2em;
+	}
+
+	record-rows td:not(.row-menu) > button {
+		text-decoration: underline;
+	}
+
+	/* room for the arrow stands there in every head that orders, so no column moves at a press */
+	record-rows th > button::after {
+		content: "↑";
+		content: "↑" / "";
+		margin-inline-start: .3em;
+		opacity: 0;
+	}
+
+	record-rows th[aria-sort] > button::after {
+		opacity: 1;
+	}
+
+	record-rows th[aria-sort="descending"] > button::after {
+		content: "↓";
+		content: "↓" / "";
+	}
+
+	/* on a narrow plane a row is a small card, each value beside the name of its column */
+	@container plane (inline-size < 480px) {
+		record-order {
+			display: flex;
+		}
+
+		record-rows thead {
+			display: none;
+		}
+
+		record-rows > table, record-rows tbody {
+			display: block;
+		}
+
+		record-rows tbody > tr {
+			display: block;
+			padding: calc(var(--lt-gap) / 2);
+			border-block-end: 1px solid;
+		}
+
+		record-rows tbody > tr > td {
+			display: flex;
+			gap: var(--lt-gap);
+			justify-content: space-between;
+			padding: calc(var(--lt-gap) / 4) 0;
+			overflow-wrap: anywhere;
+			border: 0;
+		}
+
+		record-rows td[data-column]::before {
+			content: attr(data-column);
+			flex: none;
+			max-inline-size: 45%;
+			opacity: .75;
+		}
+
+		record-rows td.row-menu:empty {
+			display: none;
+		}
+	}
+
+	/* A planning board: columns side by side, which scroll in their own place where they are too many */
+	/* a calendar: a table of hours and days, or a list by day */
+	item-calendar, calendar-day, calendar-entries, calendar-entry, calendar-fault {
+		display: block;
+	}
+
+	calendar-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--lt-gap);
+		padding-block-end: var(--lt-gap);
+	}
+
+	calendar-bar button {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-block-size: max(2.2em, var(--lt-clickable-sz));
+		min-inline-size: max(2.2em, var(--lt-clickable-sz));
+		padding-inline: .6em;
+		border: 1px solid;
+		border-radius: var(--lt-radius);
+		cursor: pointer;
+	}
+
+	/* the arrows say it, and a screen reader hears the word */
+	calendar-bar > button[data-i]::after {
+		font-size: 0;
+	}
+
+	calendar-title {
+		flex: 1 1 8em;
+		font-weight: 600;
+	}
+
+	calendar-views {
+		display: flex;
+	}
+
+	calendar-views[hidden] {
+		display: none;
+	}
+
+	calendar-views > [aria-pressed="true"] {
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: .3em;
+	}
+
+	calendar-sheet {
+		display: block;
+		overflow-x: auto;
+	}
+
+	calendar-sheet > table {
+		inline-size: 100%;
+		table-layout: fixed;
+		border-collapse: collapse;
+	}
+
+	calendar-sheet tr > :first-child {
+		inline-size: 5em;
+		font-size: .85em;
+		white-space: nowrap;
+	}
+
+	calendar-sheet :is(th, td) {
+		padding: .15em;
+		border-block-end: 1px solid var(--ui-line, currentColor);
+		vertical-align: top;
+		text-align: start;
+		font-weight: 400;
+	}
+
+	calendar-sheet th > button {
+		inline-size: 100%;
+		min-block-size: max(2em, var(--lt-clickable-sz));
+		cursor: pointer;
+	}
+
+	calendar-sheet [aria-current="date"] > :is(button, h3) {
+		font-weight: 700;
+		text-decoration: underline;
+		text-underline-offset: .3em;
+	}
+
+	calendar-sheet td[data-day] {
+		position: relative;
+		block-size: 1.6em;
+	}
+
+	calendar-sheet [data-when] {
+		margin-block-end: .15em;
+		border-inline-start: 3px solid;
+	}
+
+	calendar-sheet [data-when="now"] {
+		border-inline-start-style: double;
+		border-inline-start-width: 6px;
+	}
+
+	calendar-sheet [data-when="to-come"] {
+		border-inline-start-style: dashed;
+	}
+
+	calendar-entry {
+		display: flex;
+		align-items: center;
+	}
+
+	calendar-entry > :is(.tile, pane-block) {
+		flex: 1 1 0;
+		min-inline-size: 0;
+	}
+
+	calendar-sheet summary {
+		display: flex;
+		align-items: center;
+		gap: .4em;
+		min-block-size: max(1.6em, var(--lt-clickable-sz));
+		padding-inline: .3em;
+		cursor: pointer;
+	}
+
+	calendar-sheet summary > b {
+		flex: 1 1 0;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	/* a column of a week is small, so an entry there has its name, its state and its time alone */
+	calendar-sheet td :is(.tile, pane-block) {
+		grid-template-columns: minmax(0, 1fr);
+		min-block-size: max(1.6em, var(--lt-clickable-sz));
+		padding: .1em .3em;
+		column-gap: .3em;
+	}
+
+	calendar-sheet td :is(.tile, pane-block)::before, calendar-sheet td .tile::after {
+		display: none;
+	}
+
+	calendar-sheet td :is(.tile, pane-block) > :is(b, span, i) {
+		grid-area: auto / 1;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+
+	calendar-sheet td :is(.tile, pane-block) > i {
+		justify-self: start;
+	}
+
+	calendar-sheet summary > span {
+		font-size: .85em;
+	}
+
+	/* the row names the hour, and a screen reader hears it with the fold */
+	calendar-sheet td summary > span, calendar-sheet td entry-when {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	entry-when {
+		margin-inline-end: .5em;
+	}
+
+	calendar-day > h3 {
+		margin-block: var(--lt-gap) calc(var(--lt-gap) / 2);
+		font-size: 1em;
+	}
+
+	now-line {
+		display: block;
+		block-size: 0;
+		border-block-start: 2px solid var(--ui-accent, currentColor);
+		pointer-events: none;
+	}
+
+	td > now-line {
+		position: absolute;
+		inset-inline: 0;
+	}
+
+	stage-board, stage-column, stage-card {
+		display: block;
+		min-inline-size: 0;
+	}
+
+	stage-columns {
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(14em, 1fr);
+		gap: var(--lt-gap);
+		overflow-x: auto;
+	}
+
+	stage-column {
+		padding: calc(var(--lt-gap) / 2);
+	}
+
+	stage-head {
+		display: flex;
+		justify-content: space-between;
+		padding: calc(var(--lt-gap) / 2);
+	}
+
+	stage-cards {
+		display: grid;
+		gap: calc(var(--lt-gap) / 2);
+	}
+
+	stage-card > .tile {
+		inline-size: 100%;
+	}
+
+	stage-refusal {
+		display: block;
+		padding: 0 var(--lt-gap);
+	}
+
+	stage-bar {
+		display: flex;
+		align-items: center;
+	}
+
+	stage-bar > button {
+		display: inline-flex;
+		gap: .4em;
+		align-items: center;
+		min-block-size: 2.5em;
+		padding-inline: .6em;
+		white-space: nowrap;
+	}
+
+	stage-tabs {
+		display: none;
+	}
+
+	/* on a narrow plane one column is shown, and the names of all choose it */
+	@container plane (inline-size < 480px) {
+		stage-tabs {
+			display: flex;
+			overflow-x: auto;
+		}
+
+		stage-tabs > button {
+			display: flex;
+			flex: 1 0 auto;
+			gap: .4em;
+			justify-content: center;
+			min-block-size: 2.5em;
+			padding-inline: .6em;
+		}
+
+		stage-columns {
+			display: block;
+		}
+
+		stage-column:not(.chosen), stage-head {
+			display: none;
+		}
+	}
+
+	/* An output: its lines scroll, and the search stays above them. */
+	output-list {
+		position: relative;
+		flex: 1;
+		min-block-size: 0;
+		padding: .6em;
+		overflow: hidden auto;
+		overflow-anchor: none;
+		overscroll-behavior: contain;
+		font: .85em/1.5 ui-monospace, Menlo, monospace;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		-webkit-user-select: text;
+		user-select: text;
+	}
+
+	output-line {
+		display: block;
+		min-block-size: 1.5em;
+	}
+
+	output-list.cut::before {
+		display: block;
+		opacity: .7;
+	}
+
+	output-bar {
+		display: flex;
+		flex: none;
+		gap: var(--lt-gap);
+		align-items: center;
+		margin-block-end: .4em;
+		padding-inline-end: var(--lt-gap);
+	}
+
+	output-bar > button {
+		display: flex;
+		flex: none;
+		gap: .4em;
+		align-items: center;
+		margin-inline-start: auto;
+	}
+
+	output-bar:has(~ output-list:not([aria-busy])) > button {
+		display: none;
+	}
+
+	/* Two lines at least: what is wrong, and why. */
+	problem-row {
+		position: relative;
+		display: grid;
+		grid-template-columns: 1.5em minmax(0, 1fr) auto;
+		gap: .15em var(--lt-gap);
+		align-items: start;
+		padding: var(--lt-gap);
+		border-radius: .6em;
+	}
+
+	problem-row::before {
+		grid-area: 1 / 1;
+		inline-size: 1.4em;
+		block-size: 1.4em;
+	}
+
+	problem-row > :is(b, button, problem-cause, problem-next, problem-acts) {
+		grid-column: 2 / -1;
+		overflow-wrap: anywhere;
+	}
+
+	problem-row > :is(b, button) {
+		grid-area: 1 / 2;
+	}
+
+	problem-row > time {
+		grid-area: 1 / 3;
+		font-size: .85em;
+	}
+
+	problem-acts {
+		z-index: 1;
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--lt-gap);
+		justify-self: start;
+	}
+
+	problem-acts > button {
+		display: flex;
+		gap: .4em;
+		align-items: center;
+	}
+
+	value-week, form-week {
+		display: grid;
+		gap: calc(var(--lt-gap) / 2);
+	}
+
+	value-week > week-day {
+		display: grid;
+		grid-template-columns: 7em minmax(6em, 1fr) minmax(0, 10em);
+		gap: var(--lt-gap);
+		align-items: center;
+	}
+
+	week-day > b {
+		overflow-wrap: anywhere;
+	}
+
+	/* a day from midnight to midnight, with a mark at each quarter */
+	week-bar {
+		position: relative;
+		block-size: 1em;
+		overflow: hidden;
+		border-radius: .3em;
+		background-image: linear-gradient(to right, transparent calc(100% - 1px), currentColor 0);
+		background-size: 25% 100%;
+	}
+
+	week-bar > i {
+		position: absolute;
+		inset-block: 0;
+		forced-color-adjust: none;
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+
+	week-hours {
+		display: grid;
+		font-size: .85em;
+	}
+
+	@container plane (max-width: 479px) {
+		value-week > week-day {
+			grid-template-columns: 7em minmax(0, 1fr);
+		}
+
+		value-week > week-day > week-bar {
+			grid-area: 2 / 1 / auto / -1;
+		}
+	}
+
+	value-flag {
+		display: inline-flex;
+		gap: .5em;
+		align-items: center;
+	}
+
+	progress-line {
+		display: flex;
+		gap: .6em;
+		align-items: center;
+	}
+
+	progress-bar {
+		flex: 1;
+		min-inline-size: 3em;
+		block-size: .5em;
+		overflow: hidden;
+		border-radius: 1em;
+	}
+
+	progress-bar > i {
+		display: block;
+		block-size: 100%;
+	}
+
+	section-list {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--lt-gap);
+	}
+
+	section-list > details > summary {
+		display: flex;
+		gap: var(--lt-gap);
+		align-items: center;
+		min-block-size: 2.5em;
+		padding-inline: var(--lt-gap);
+		cursor: pointer;
+		list-style: none;
+	}
+
+	section-list > details > summary::-webkit-details-marker {
+		display: none;
+	}
+
+	section-list > details > summary::before {
+		content: "";
+		flex: none;
+		inline-size: .5em;
+		block-size: .5em;
+		border-block-end: 2px solid;
+		border-inline-end: 2px solid;
+		rotate: -45deg;
+	}
+
+	section-list > details[open] > summary::before {
+		rotate: 45deg;
+	}
+
+	section-list > details > summary > b {
+		flex: 1;
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+	}
+
+	section-list > details > summary > progress-line {
+		flex: 0 1 10em;
+	}
+
+	/* Panels side by side, as many as there is room for. */
+	panel-board {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(17em, 100%), 1fr));
+		gap: var(--lt-gap);
+		align-items: start;
+	}
+
+	board-panel {
+		position: relative;
+		display: grid;
+		gap: calc(var(--lt-gap) / 2);
+		align-content: start;
+		min-inline-size: 0;
+		padding: var(--lt-gap);
+		border-radius: .6em;
+	}
+
+	panel-head {
+		display: flex;
+		gap: var(--lt-gap);
+		align-items: baseline;
+		justify-content: space-between;
+	}
+
+	:is(panel-head, problem-row) > button {
+		display: block;
+		min-inline-size: 0;
+		padding: 0;
+		font: inherit;
+		color: inherit;
+		text-align: start;
+		background: none;
+		border: 0;
+		box-shadow: none;
+	}
+
+	/* the button of the title reaches over the whole box, and what can be pressed inside stands above it */
+	:is(panel-head, problem-row) > button::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+	}
+
+	panel-body :is(a, button, input, select, textarea, summary, [tabindex]), panel-bar {
+		position: relative;
+		z-index: 1;
+	}
+
+	panel-head > time {
+		flex: none;
+		font-size: .85em;
+	}
+
+	panel-state {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--lt-gap);
+		font-size: .85em;
+	}
+
+	panel-body {
+		display: grid;
+		min-inline-size: 0;
+	}
+
+	panel-bar {
+		display: none;
+		gap: calc(var(--lt-gap) / 2);
+	}
+
+	.arranging > board-panel > panel-bar {
+		display: flex;
+	}
+
+	panel-board:not(.arranging) > .hidden-panel {
+		display: none;
+	}
+
+	panel-bar > button {
+		display: grid;
+		place-content: center;
+		min-inline-size: 2.5em;
+		min-block-size: 2.5em;
+		padding: 0;
+	}
+
+	panel-bar > button::after {
+		font-size: 0;
+	}
+
+	/* at the far end of the bar, away from the buttons */
+	drag-handle {
+		display: grid;
+		place-content: center;
+		min-inline-size: 2.5em;
+		min-block-size: 2.5em;
+		margin-inline-start: auto;
+		cursor: grab;
+		touch-action: none;
+		-webkit-user-select: none;
+		user-select: none;
+	}
+
+	/* A conversation: its messages scroll, and the line to write in stays below them. */
+	:is(talk-view, output-view) {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		inline-size: 100%;
+		min-block-size: 0;
+	}
+
+	talk-list {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: .6em;
+		min-block-size: 0;
+		padding: .6em;
+		overflow: hidden auto;
+		overflow-anchor: none;
+		overscroll-behavior: contain;
+	}
+
+	talk-message {
+		flex: none;
+		align-self: start;
+		min-inline-size: min(12em, 100%);
+		max-inline-size: min(46em, 88%);
+		padding: .5em .8em;
+		border-radius: .8em;
+	}
+
+	talk-message.own {
+		align-self: end;
+	}
+
+	talk-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 .8em;
+		font-size: .8em;
+	}
+
+	talk-head > time {
+		margin-inline-start: auto;
+		opacity: .75;
+	}
+
+	talk-text {
+		display: block;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		-webkit-user-select: text;
+		user-select: text;
+	}
+
+	.folded > talk-text {
+		max-block-size: 14em;
+		overflow: hidden;
+		mask-image: linear-gradient(#000 80%, transparent);
+	}
+
+	/* between the messages and the line, over the last of them */
+	:is(talk-view, output-view) > .button-newest {
+		align-self: center;
+		margin-block: -3em .4em;
+		z-index: 1;
+	}
+
+	talk-line {
+		display: flex;
+		align-items: end;
+		gap: .5em;
+		padding: .5em .6em;
+	}
+
+	talk-line > label {
+		position: relative;
+		display: grid;
+		flex: 1;
+		min-inline-size: 0;
+	}
+
+	talk-line textarea {
+		field-sizing: content;
+		inline-size: 100%;
+		min-block-size: 2.6em;
+		max-block-size: 40vh;
+		padding: .55em .9em;
+		border: 1px solid;
+		border-radius: 1.3em;
+		resize: none;
+	}
+
+	/* the name of the field stands in it until something is typed, and is read out always */
+	talk-line > label::after {
+		position: absolute;
+		inset-block-start: .55em;
+		inset-inline-start: 1em;
+		opacity: .6;
+		pointer-events: none;
+	}
+
+	talk-line > label:not(:has(:placeholder-shown))::after {
+		opacity: 0;
+	}
+
+	talk-line > button {
+		flex: none;
+		min-block-size: 2.6em;
+	}
+
+	:is(talk-view, output-view) > .button-newest, talk-view button {
+		display: inline-flex;
+		align-items: center;
+		gap: .5em;
+		padding-inline: .8em;
+	}
+
+	talk-view > [role="alert"]:not(:empty) {
+		padding: 0 1em .5em;
+	}
+
+	/* Things inside one another: a row for each, further in by its level. */
+	tree-list {
+		display: grid;
+		align-content: start;
+		gap: .3em;
+		padding: .6em;
+	}
+
+	tree-row {
+		display: grid;
+		padding-inline-start: calc((var(--lt-level, 1) - 1) * 1.4em);
+	}
+
+	tree-row > .tile {
+		min-block-size: 2.8em;
+	}
+
+	tree-row > pane-block {
+		margin: 0;
+	}
+
+	tree-row[aria-expanded] > .tile::after {
+		content: none;
+	}
+
+	/* as large as a finger, while the picture stays small */
+	tree-row menu-arrow {
+		grid-column: -2;
+		grid-row: 1 / 4;
+		inline-size: 2.6em;
+		block-size: 2.6em;
+		margin: -.5em;
+		border: 0;
+		rotate: none;
+		display: grid;
+		place-items: center;
+	}
+
+	tree-row menu-arrow::before {
+		content: "";
+		inline-size: .6em;
+		block-size: .6em;
+		border: solid;
+		border-width: 0 .16em .16em 0;
+		rotate: -45deg;
+	}
+
+	tree-row[aria-expanded="true"] > .tile > menu-arrow::before {
+		rotate: 45deg;
+	}
+
+	/* the focus is on the row, and shown on its box */
+	tree-row:focus-visible {
+		outline: 0;
+	}
+
+	tree-row:focus-visible > * {
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
+	}
+
+	/* right under the text of its screen, and all the room is its own */
+	view-text + index-list {
+		flex: 1;
+		inline-size: 100%;
+		overflow: hidden auto;
+	}
+
+	.tile {
+		display: grid;
+		grid-template-columns: 2em minmax(0, 1fr) auto auto;
+		align-items: center;
+		column-gap: .6em;
+		min-block-size: 3.6em;
+		padding: .55em .7em;
+		text-align: start;
+		border: 1px solid var(--ui-line, currentColor);
+		cursor: pointer;
+	}
+
+	.tile::before {
+		grid-row: 1 / 4;
+		inline-size: 1.8em;
+		block-size: 1.8em;
+	}
+
+	:is(.tile, pane-block):has(> img)::before {
+		display: none;
+	}
+
+	:is(.tile, pane-block) > img {
+		grid-column: 1;
+		grid-row: 1 / 4;
+		align-self: center;
+		inline-size: 1.8em;
+		block-size: 1.8em;
+		object-fit: cover;
+		border-radius: 50%;
+	}
+
+	.tile::after {
+		content: "";
+		grid-column: -2;
+		grid-row: 1 / 4;
+		inline-size: .6em;
+		block-size: .6em;
+		margin-inline-end: .2em;
+		border: solid;
+		border-width: 0 .16em .16em 0;
+		rotate: -45deg;
+		opacity: .5;
+	}
+
+	.tile > :is(b, span) {
+		grid-column: 2;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.tile > span:has(time) {
+		white-space: normal;
+	}
+
+	.tile > b:not(:has(~ span)) {
+		grid-row: 1 / 4;
+	}
+
+	@container plane (inline-size < 480px) {
+		.tile > :is(b, span) {
+			display: -webkit-box;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 3;
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
+	}
+
+	.tile > i {
+		grid-column: 3;
+		grid-row: 1 / 4;
+		justify-self: end;
+	}
+
+	.tile > .state:has(+ .count) {
+		grid-row: 1 / 3;
+	}
+
+	.tile > .state + .count {
+		grid-row: 3;
+	}
+
+	pane-block {
+		display: grid;
+		grid-template-columns: 2em minmax(0, 1fr);
+		column-gap: .6em;
+		margin: .6em;
+		padding: .6em;
+	}
+
+	pane-block::before {
+		grid-row: 1 / 6;
+		inline-size: 1.8em;
+		block-size: 1.8em;
+	}
+
+	pane-block > * {
+		grid-column: 2;
+		overflow-wrap: anywhere;
+	}
+
+	pane-block > .state {
+		justify-self: start;
+		margin-block-start: .3em;
+	}
+
+	:is(.tile, pane-block) > span[data-i]::before {
+		display: inline-block;
+		inline-size: 1em;
+		block-size: 1em;
+		margin-inline-end: .35em;
+		vertical-align: -.12em;
+	}
+
+	:is(.tile, pane-block) > span {
+		font-size: .8em;
+		opacity: .8;
+	}
+
+	.state, .count {
+		padding: .2em .6em;
+		font-size: .75em;
+		font-style: normal;
+		white-space: nowrap;
+		border-radius: 1em;
+	}
+
+	/* a state that the language has no words for is named by itself */
+	.state[data-state]:empty::after {
+		content: attr(data-state);
+	}
+
+	/* Steps, one below another: the picture, the name with its moment, and a hint under it. */
+	.steps {
+		display: grid;
+		gap: .4em;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.steps > li {
+		position: relative;
+		display: grid;
+		grid-template-columns: 1.6em minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 0 .5em;
+	}
+
+	.steps > li > b {
+		font-weight: inherit;
+		overflow-wrap: anywhere;
+	}
+
+	.steps > li.now > b {
+		font-weight: 600;
+	}
+
+	.steps > li > :is(time, small) {
+		font-size: .8em;
+		opacity: .8;
+	}
+
+	.steps > li > small {
+		grid-column: 2 / -1;
+	}
+
+	/* the picture is to see, the word is to hear */
+	step-state, problem-level {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+
+	/* A press that waits. A quick answer shows no mark. */
+	button[aria-busy="true"] {
+		cursor: progress;
+		opacity: .55;
+	}
+
+	/* the lost connection, over the head of the screen and nothing below it */
+	net-line {
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: 900;
+		display: none;
+		align-items: center;
+		justify-content: center;
+		gap: .8em;
+		block-size: calc(var(--lt-head-height) + var(--lt-safe-top));
+		padding: var(--lt-safe-top) .8em 0;
+		font-size: 0.5rem;
+		line-height: 1.1;
+		text-align: center;
+	}
+
+	plane:is([data-net="offline"], [data-net="connecting"]):not(:has(> screen:is(.offline, .connecting):not(.ui-disappear, .ui-hide))) > net-line.connection {
+		display: flex;
+	}
+
+	net-line > button {
+		display: inline-flex;
+		align-items: center;
+		gap: .5em;
+		block-size: 85%;
+		padding: 0 .6em;
+		border: 1px solid;
+		border-radius: var(--lt-radius);
+		cursor: pointer;
+	}
+
+	plane-note {
+		position: absolute;
+		inset: auto 0 1.5em;
+		z-index: 900;
+		display: flex;
+		gap: .5em;
+		inline-size: fit-content;
+		max-inline-size: 90%;
+		margin-inline: auto;
+		border-radius: var(--lt-radius);
+		color: Canvas;
+		background-color: CanvasText;
+		pointer-events: none;
+	}
+
+	plane-note:not(:empty) {
+		padding: .6em 1.1em;
+	}
+
+	focus-plane {
+		position: absolute;
+		inset: 0;
+		z-index: 800;
+		display: block;
+	}
+
+	/* its place comes from the script, because it stands at a thing */
+	drop-panel {
+		position: fixed;
+		inset: auto;
+		margin: 0;
+		padding: 0;
+		min-inline-size: 12em;
+		max-inline-size: min(30em, 100vw);
+		overflow: hidden auto;
+		overscroll-behavior: contain;
+		border: 1px solid;
+		border-radius: var(--lt-radius);
+		box-shadow: 0 .3em 1em rgb(0 0 0 / .35);
+	}
+
+	context-screen {
+		position: absolute;
+		inset-block: 0;
+		inset-inline-end: calc(100% * var(--lt-pane-start));
+		translate: calc(100% * var(--lt-pane-start));
+		z-index: 700;
+
+		inline-size: var(--lt-right-context-sz);
+		display: block;
+		overflow: hidden;
+	}
+
+	context-screen:dir(rtl) {
+		translate: calc(-100% * var(--lt-pane-start));
+	}
+
+	/* A pane that may lie over the page: it keeps its width while it moves, and the page keeps its place. */
+	plane[data-context-over] > screen {
+		--lt-right-context-sz: 0px;
+		--lt-pane-open: 0;
+	}
+
+	plane[data-context-over] > context-screen {
+		inline-size: var(--lt-pane-size);
+		visibility: hidden;
+	}
+
+	plane[data-context-over] > context-screen.-lt-open {
+		visibility: visible;
+	}
+
+	pane-shade {
+		position: absolute;
+		inset: 0;
+		z-index: 690;
+		visibility: hidden;
+		opacity: 0;
+		background-color: rgb(0 0 0 / 0.45);
+	}
+
+	context-screen.-lt-open ~ pane-shade {
+		visibility: visible;
+		opacity: 1;
+	}
+
+	/* where there is room for both, the pane always stands beside the page */
+	@container plane (inline-size >= 800px) {
+		plane[data-context-over="narrow"] > screen {
+			--lt-right-context-sz: var(--lt-pane-size);
+			--lt-pane-open: 1;
+		}
+
+		plane[data-context-over="narrow"] > context-screen {
+			--lt-right-context-sz: var(--lt-pane-size);
+			visibility: visible;
+		}
+
+		plane[data-context-over="narrow"] > pane-shade {
+			display: none;
+		}
+	}
+
+	context-body {
+		display: block;
+		block-size: 100%;
+		padding-block: var(--lt-safe-top) var(--lt-safe-bottom);
+		padding-inline: calc(var(--lt-safe-start) * var(--lt-pane-start)) calc(var(--lt-safe-end) * (1 - var(--lt-pane-start)));
+		overflow: hidden auto;
+	}
+
+	/* The menu stack. A skin colours it, and an application gives the pictures of its own things. */
+	menu-section, menu-title, menu-heading {
+		display: block;
+	}
+
+	menu-head {
+		display: flex;
+		align-items: center;
+		gap: var(--lt-gap);
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 2;
+		min-block-size: var(--lt-head-height);
+		padding: var(--lt-gap);
+	}
+
+	menu-head > :is(menu-title, button[data-menu-toggle]) {
+		flex: 1;
+		min-inline-size: 0;
+		text-align: start;
+	}
+
+	menu-heading[data-icon] {
+		display: flex;
+		align-items: center;
+		gap: .5em;
+		padding: .4em .5em;
+	}
+
+	/* The facts of a menu: striped rows from edge to edge, names in a column as wide as the longest, values in the next, and a long value under its name. */
+	.menu-facts {
+		display: grid;
+		grid-template-columns: fit-content(45%) minmax(0, 1fr);
+		gap: 0;
+		margin: var(--lt-gap);
+		padding: 0;
+		overflow: hidden;
+		overflow-wrap: anywhere;
+		user-select: text;
+	}
+
+	.menu-facts > div {
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
+		align-items: baseline;
+		column-gap: 1em;
+		padding: .45em .8em;
+	}
+
+	.menu-facts > :nth-child(odd) {
+		background-color: color-mix(in srgb, currentColor 8%, transparent);
+	}
+
+	.menu-facts > .long {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.menu-facts dt {
+		font-size: .85em;
+		opacity: .75;
+	}
+
+	.menu-facts dd {
+		min-inline-size: 0;
+		margin: 0;
+	}
+
+	/* a moment too wide for its column breaks between the day and the time */
+	.menu-facts > :not(.long) > dd {
+		text-wrap: balance;
+	}
+
+	value-copy {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		row-gap: var(--lt-gap);
+	}
+
+	value-copy > :first-child {
+		flex: 1;
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+		user-select: text;
+		-webkit-user-select: text;
+	}
+
+	value-copy > .button-copy {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		gap: 0;
+		inline-size: auto;
+		min-inline-size: 2em;
+		min-block-size: 2em;
+		margin-inline-start: var(--lt-gap);
+		padding: 0;
+	}
+
+	value-copy > .button-copy::after {
+		font-size: 0;
+	}
+
+	value-copy:is(.copied, .refused)::after {
+		contain: inline-size;
+		flex-basis: 100%;
+		font-size: .85em;
+	}
+
+	menu-block, menu-branch, menu-entries {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--lt-gap);
+	}
+
+	menu-block {
+		padding: var(--lt-gap);
+	}
+
+	menu-entries {
+		margin-inline-start: 0.5em;
+		padding-inline-start: 0.8em;
+		border-inline-start: 1px solid;
+	}
+
+	menu-section button {
+		display: flex;
+		align-items: center;
+		gap: calc(var(--lt-gap) * 1.5);
+		min-block-size: var(--lt-clickable-sz);
+		padding: var(--lt-gap);
+		text-align: start;
+		border-radius: var(--lt-radius);
+	}
+
+	/* the value stands right after the word, and the arrow at the end */
+	menu-section button::after, menu-label, menu-value {
+		flex: 0 1 auto;
+		overflow-wrap: break-word;
+	}
+
+	menu-asks, menu-value {
+		order: 1;
+	}
+
+	/* the word of an entry may stand in ::after, so its dots come after it by order and close up the gap */
+	menu-asks {
+		flex: none;
+		margin-inline-start: calc(var(--lt-gap) * -1.5);
+	}
+
+	/* the reason stands under the word, over the whole width */
+	:is(menu-section, view-commands) button[aria-disabled="true"] {
+		flex-wrap: wrap;
+		pointer-events: none;
+	}
+
+	menu-refusal {
+		order: 3;
+		flex: 0 0 100%;
+		font-size: 0.85em;
+		font-weight: 400;
+		overflow-wrap: anywhere;
+	}
+
+	menu-arrow {
+		order: 2;
+		flex: none;
+		margin-inline-start: auto;
+		inline-size: 0.5em;
+		block-size: 0.5em;
+		border: solid;
+		border-width: 0 0.13em 0.13em 0;
+		rotate: -45deg;
+	}
+
+	/* in a head the picture stands alone */
+	header-side menu-arrow {
+		display: none;
+	}
+
+	menu-section [role="radio"]::before {
+		content: "";
+		flex: none;
+		inline-size: 0.7em;
+		block-size: 0.7em;
+		background: none;
+		mask: none;
+		border: 2px solid;
+		border-radius: 50%;
+	}
+
+	.-ui-scrollable {
+		overflow: hidden auto;
+		overscroll-behavior: contain;
+		touch-action: pan-y;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	[aria-expanded="true"] > menu-arrow {
+		rotate: 45deg;
+	}
+
+	menu-section [aria-checked="true"]::before {
+		background: currentColor;
+	}
+
+	.-ui-text-selectable {
+		user-select: text;
+		-webkit-user-select: text;
+	}
+}
+
+@layer mlt.state {
+	@media (hover: hover) {
+		index-header:not(:hover, :focus-within) > button:not(.fold) {
+			opacity: .35;
+		}
+	}
+
+	/* on paper no address can be pressed, so it is written */
+	@media print {
+		:is(view-text, view-block) a[href]::after {
+			content: " (" attr(href) ")";
+			opacity: .7;
+		}
+	}
+
+	.ui-hide {
+		display: none;
+	}
+
+	/* one that comes stands over the one that goes */
+	screen.ui-appear {
+		z-index: 3;
+	}
+
+	/* where the open pane leaves little of the list, the chosen item stands out of it */
+	@container (inline-size < 27.5rem) {
+		plane:has(> context-screen.-lt-open) index-list:has(> .tile[aria-pressed="true"]) > .tile:not([aria-pressed="true"]) {
+			opacity: .5;
+		}
+	}
+
+	.ui-inactive {
+		visibility: hidden;
+		pointer-events: none;
+	}
+
+	.ui-focused, .-lt-focused {
+		outline: 2px solid currentColor;
+		outline-offset: -2px;
+	}
+
+	.ui-exclusive {
+		position: relative;
+		z-index: 950;
+	}
+
+	/* A plane holding a modal marks itself, so unrelated rules can react without JS. */
+	plane:has(modal-screen) {
+		--lt-modal-open: 1;
+	}
+}
+
+@layer mlt.motion {
+	@media (prefers-reduced-motion: no-preference) {
+		.ui-appear {
+			animation: mlt-appear 155ms ease-out;
+		}
+
+		.ui-disappear {
+			animation: mlt-disappear 175ms ease-in forwards;
+		}
+
+		/* the old screen stands until the new one covers it */
+		screen.ui-disappear {
+			animation-name: mlt-stay;
+		}
+
+		.ui-row-in {
+			animation: mlt-row-in 155ms ease-out;
+		}
+
+		.ui-row-out {
+			animation: mlt-row-out 155ms ease-in forwards;
+		}
+
+		.ui-row-light {
+			animation: mlt-row-light 700ms ease-out;
+		}
+
+		modal-screen.ui-appear {
+			animation-name: mlt-grow;
+		}
+
+		modal-screen.ui-disappear {
+			animation-name: mlt-shrink;
+		}
+
+		screen.connecting view-image::before, screen.loading view-image::before, view-frame::before {
+			animation: mlt-turn 1.6s linear infinite;
+		}
+
+		:is(.command, menu-block button, header-side > button, index-menu > button, .tile),
+		:is(view-commands, form-commands) > :is(button, a) {
+			transition: color .14s, background-color .14s, border-color .14s, box-shadow .14s, transform .14s, translate .14s, opacity .22s;
+		}
+
+		.tile[aria-pressed="true"] {
+			transform: translate(-.07em, -.07em);
+		}
+
+		/* what cannot be used never lifts or gives */
+		@media (hover: hover) {
+			:is(.command, menu-block button):not([aria-disabled="true"], :disabled):hover,
+			:is(view-commands, form-commands) > :is(button, a):not([aria-disabled="true"], :disabled):hover,
+			.tile:not([aria-disabled="true"], :disabled):hover {
+				transform: translate(-.035em, -.035em);
+			}
+		}
+
+		:is(.command, menu-block button):not([aria-disabled="true"], :disabled):active,
+		:is(view-commands, form-commands) > :is(button, a):not([aria-disabled="true"], :disabled):active,
+		.tile:not([aria-disabled="true"], :disabled):active {
+			transform: translate(.065em, .065em);
+		}
+
+		menu-section, menu-entries, .card {
+			transition: transform 155ms ease-out, opacity 155ms;
+		}
+
+		@starting-style {
+			menu-section, menu-entries, .card {
+				opacity: 0;
+			}
+
+			menu-section {
+				transform: translateX(2em);
+			}
+
+			menu-entries {
+				transform: translateY(-.8em);
+			}
+
+			.card {
+				transform: translateY(.8em);
+			}
+		}
+
+		/* a change takes the time of the state it goes to: these close the pane, the open state below opens it */
+		screen {
+			transition: padding-inline 225ms ease-in;
+		}
+
+		context-screen {
+			transition: inline-size 225ms ease-in, transform 225ms ease-in, visibility 225ms ease-in;
+		}
+
+		plane:has(> context-screen.-lt-open) screen {
+			transition: padding-inline 165ms ease-out;
+		}
+
+		context-screen.-lt-open {
+			transition: inline-size 165ms ease-out, transform 165ms ease-out, visibility 165ms ease-out;
+		}
+
+		plane[data-context-over] > context-screen:not(.-lt-open) {
+			transform: translateX(calc(100% * var(--lt-line-way) * (1 - 2 * var(--lt-pane-start))));
+		}
+
+		@container plane (inline-size >= 800px) {
+			plane[data-context-over="narrow"] > context-screen:not(.-lt-open) {
+				transform: none;
+			}
+		}
+
+		/* its room changes only with the window */
+		plane[data-context-over] > screen {
+			transition: none;
+		}
+
+		pane-shade {
+			transition: opacity 175ms ease-in, visibility 175ms ease-in;
+		}
+
+		context-screen.-lt-open ~ pane-shade {
+			transition: opacity 155ms ease-out, visibility 155ms ease-out;
+		}
+
+		button[aria-busy="true"] {
+			transition: opacity 150ms ease 250ms;
+		}
+	}
+
+	@keyframes mlt-appear {
+		from { opacity: 0; }
+		to { opacity: 1; }
+	}
+
+	@keyframes mlt-disappear {
+		from { opacity: 1; }
+		to { opacity: 0; }
+	}
+
+	/* a style may name these in place of the plain ones */
+	@keyframes mlt-rise {
+		from { opacity: 0; transform: scale(.9); }
+	}
+
+	@keyframes mlt-spin-out {
+		to { opacity: 0; transform: scale(0) rotate(270deg); }
+	}
+
+	@keyframes mlt-fold {
+		to { opacity: 0; transform: scale(0); }
+	}
+
+	@keyframes mlt-widen {
+		from { scale: 0; }
+	}
+
+	@keyframes mlt-stay {
+		from, to { opacity: 1; }
+	}
+
+	@keyframes mlt-row-in {
+		from { opacity: 0; transform: scale(.94); }
+	}
+
+	@keyframes mlt-row-out {
+		to { opacity: 0; transform: scale(.94); }
+	}
+
+	@keyframes mlt-row-light {
+		from { outline: .15em solid currentColor; }
+		to { outline: .15em solid transparent; }
+	}
+
+	@keyframes mlt-grow {
+		from { opacity: 0; transform: scale(.85) translateY(1.5em); }
+		70% { opacity: 1; transform: scale(1.02); }
+	}
+
+	@keyframes mlt-turn {
+		to { transform: rotate(360deg); }
+	}
+
+	@keyframes mlt-shrink {
+		to { opacity: 0; transform: scale(.4) rotate(9deg); }
+	}
+}
