@@ -50,6 +50,6 @@ export { ItemCalendar } from "./item-calendar.js";
 export { ItemList } from "./item-list.js";
 export { testerMenu } from "./tester.js";
 export { SidePane } from "./side-pane.js";
-export { valueNode, linkNode, momentDate, momentNode, textNodes, optionId, optionName } from "./values.js";
+export { valueNode, linkNode, tagsNode, momentDate, momentNode, textNodes, optionId, optionName } from "./values.js";
 
 export const VERSION = "mlt261";

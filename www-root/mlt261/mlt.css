@@ -2171,7 +2171,7 @@
 		min-inline-size: 0;
 	}
 
-	value-tag {
+	:is(value-tag, .value-tag) {
 		max-inline-size: 100%;
 		box-sizing: border-box;
 		padding: 0 .5em;
@@ -2202,7 +2202,13 @@
 		}
 	}
 
-	.tile > span:has(> value-tags) {
+	button.value-tag {
+		min-block-size: max(24px, 2em);
+		padding: 0 .7em;
+		cursor: pointer;
+	}
+
+	:is(.tile, pane-block) > span:has(> value-tags) {
 		display: block;
 		margin-block-start: .2em;
 		white-space: normal;
