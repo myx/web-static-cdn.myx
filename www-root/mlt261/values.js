@@ -342,6 +342,7 @@ export function valueNode(shownValue, fieldData = {}) {
 	// a secret is there or not there, whatever a service sends. An open flag with no answer is said in words, never drawn as an empty box.
 	return fieldData.kind === "secret" ? el("span", { class: shownValue ? "secret-there" : "secret-missing" })
 		: shownValue === null || shownValue === undefined ? (fieldData.kind === "flag" && fieldData.isOpen ? el("span", { class: "flag-unanswered" }) : "")
+		: shownValue instanceof Node ? shownValue
 		: Object.hasOwn(VALUE_WRITERS, fieldData.kind) ? VALUE_WRITERS[fieldData.kind](shownValue, fieldData)
 		: typeof shownValue.time === "number" ? momentNode(shownValue) : plainText(shownValue);
 }

@@ -153,5 +153,5 @@ sha256-4KZbrYicrSNoLz1oGF2GZkGETjhUvvktSBlthGqotFw= mlt261/tester.js
 sha256-zZYUq8Q7wgGodS3Lt4aQB4tn0loIFeuDF56Bri2O5kg= mlt261/tool-buttons.js
 sha256-xlMTCVhEZiZm1G7ijnxzz1XoVjT/lLUtQ0v+0XElr4k= mlt261/tree.js
 sha256-55RyPAFtNNSd7h26ITLQ3EraqHh62pWdhmRXrK/d1IU= mlt261/typed-line.js
-sha256-c+asTby1c3HFNPzZUOSMvb3fllyqEVcX3rGJ/1wM/Vg= mlt261/values.js
+sha256-t7hSvSui4yAwlnteB+mJ/HBzLtCGaaUwN3tFseAokbc= mlt261/values.js
 sha256-biMXqRGNiVCDrZ8BOVTBiZar9NdTEmbgeehLmWNPHNk= mlt261/ways.js
