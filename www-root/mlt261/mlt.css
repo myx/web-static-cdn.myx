@@ -830,6 +830,9 @@
 	}
 
 	index-header > .fold {
+		display: flex;
+		align-items: center;
+		gap: .5em;
 		flex: 1;
 		min-inline-size: 0;
 		min-block-size: 2.2em;
@@ -3231,6 +3234,12 @@
 		border: solid;
 		border-width: 0 0.13em 0.13em 0;
 		rotate: -45deg;
+	}
+
+	/* the head of a list has its number and its buttons at the end, so its arrow stands before the name */
+	index-header > .fold > menu-arrow {
+		order: 0;
+		margin-inline-start: 0;
 	}
 
 	/* in a head the picture stands alone */
