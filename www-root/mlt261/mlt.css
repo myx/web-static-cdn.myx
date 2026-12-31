@@ -2982,6 +2982,11 @@
 		}
 	}
 
+	menu-heading {
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+	}
+
 	menu-heading[data-icon] {
 		display: flex;
 		align-items: center;
@@ -3219,6 +3224,11 @@
 		font-size: 0.85em;
 		font-weight: 400;
 		overflow-wrap: anywhere;
+	}
+
+	/* the reason begins where the word does, after the picture */
+	menu-section button[data-icon] > menu-refusal {
+		padding-inline-start: calc((1.25em + var(--lt-gap) * 1.5) / .85);
 	}
 
 	block-items menu-refusal {
