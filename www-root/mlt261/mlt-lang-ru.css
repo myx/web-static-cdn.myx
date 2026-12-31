@@ -191,12 +191,12 @@
 	.menu-test-dialogs::after { content: "Диалоги"; }
 	.menu-test-connection::after { content: "Связь"; }
 	.menu-test-page::after { content: "Назад к странице"; }
-	.menu-interface::after { content: "Интерфейс"; }
+	.menu-interface::after { content: "Интерфейс"; content: "ABC ᭆ ✍︎" / "Интерфейс"; }
 	.menu-interface-language-browser::after { content: "Язык браузера"; }
 	.menu-interface-language-system::after { content: "Язык системы"; }
 	.menu-interface-look-everyone::after { content: "Как задано для всех"; }
 	.menu-interface-side-everyone::after { content: "Меню как задано для всех"; }
-	.menu-interface-looks::after { content: "Оформление"; }
+	.menu-interface-looks::after { content: "Внешний вид"; }
 	.menu-interface-side-end::after { content: "Меню справа"; }
 	.menu-interface-side-start::after { content: "Меню слева"; }
 	.menu-interface-size::after { content: "Размер текста"; }

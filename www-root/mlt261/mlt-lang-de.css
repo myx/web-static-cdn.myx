@@ -191,9 +191,9 @@
 	.menu-test-dialogs::after { content: "Dialoge"; }
 	.menu-test-connection::after { content: "Verbindung"; }
 	.menu-test-page::after { content: "Zurück zur Seite"; }
-	.menu-interface::after { content: "Oberfläche"; }
-	.menu-interface-language-browser::after { content: "Browsersprache"; }
-	.menu-interface-language-system::after { content: "Systemsprache"; }
+	.menu-interface::after { content: "Oberfläche"; content: "ABC ᭆ ✍︎" / "Oberfläche"; }
+	.menu-interface-language-browser::after { content: "Sprache des Browsers"; }
+	.menu-interface-language-system::after { content: "Sprache des Systems"; }
 	.menu-interface-look-everyone::after { content: "Wie für alle eingestellt"; }
 	.menu-interface-side-everyone::after { content: "Menü wie für alle eingestellt"; }
 	.menu-interface-looks::after { content: "Aussehen"; }

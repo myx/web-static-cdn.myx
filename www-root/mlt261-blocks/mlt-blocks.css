@@ -1629,6 +1629,11 @@
 		line-height: 1.2;
 	}
 
+	view-block[data-kind="figures"] dd[data-long] {
+		font-size: 1em;
+		overflow-wrap: anywhere;
+	}
+
 	view-block[data-kind="figures"] dd[class] {
 		order: 1;
 		font-size: .85em;

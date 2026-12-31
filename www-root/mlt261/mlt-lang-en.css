@@ -191,7 +191,7 @@
 	.menu-test-dialogs::after { content: "Dialogs"; }
 	.menu-test-connection::after { content: "Connection"; }
 	.menu-test-page::after { content: "Back to the page"; }
-	.menu-interface::after { content: "Interface"; }
+	.menu-interface::after { content: "Interface"; content: "ABC ᭆ ✍︎" / "Interface"; }
 	.menu-interface-language-browser::after { content: "Browser language"; }
 	.menu-interface-language-system::after { content: "System language"; }
 	.menu-interface-look-everyone::after { content: "As set for everyone"; }

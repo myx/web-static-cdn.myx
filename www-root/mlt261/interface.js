@@ -95,7 +95,7 @@ export function interfaceMenu(menuPlane, { language: languageOptions = {}, look:
 	const readMenu = () => {
 		const shownLooks = lookLabels();
 		return {
-			id: "interface", icon: "interface",
+			id: "interface", icon: "translate",
 			blocks: [
 				...languageNames.length > 1 ? [choiceEntries("interface-language", languageLabels, "", () => "language"), choiceEntries("interface-language", { browser: null, system: null }, "", () => "automatic")] : [],
 				Object.keys(shownLooks).length > 1 || lookOptions.everyone ? [{ id: "interface-looks", isHeading: true, icon: "palette" }, ...choiceEntries("interface-look", shownLooks, Object.keys(shownLooks)[0])] : [],

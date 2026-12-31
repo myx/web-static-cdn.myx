@@ -343,6 +343,7 @@
 	:is([data-i="interface"], [data-icon="interface"])::before { mask-image: url(i/interface.svg); }
 	:is([data-i="key"], [data-icon="key"])::before { mask-image: url(i/key.svg); }
 	:is([data-i="language"], [data-icon="language"])::before { mask-image: url(i/language.svg); }
+	:is([data-i="translate"], [data-icon="translate"])::before { mask-image: url(i/translate.svg); }
 	:is([data-i="letters"], [data-icon="letters"])::before { mask-image: url(i/letters.svg); }
 	:is([data-i="link"], [data-icon="link"])::before { mask-image: url(i/link.svg); }
 	:is([data-i="logout"], [data-icon="logout"])::before { mask-image: url(i/logout.svg); }
@@ -3214,6 +3215,16 @@
 		mask: none;
 		border: 2px solid;
 		border-radius: 50%;
+	}
+
+	/* the rows of one box begin alike: a ring takes the room of a picture */
+	menu-heading[data-icon], .menu-gauge, menu-block:not(.choice-cards) > [role="radio"] {
+		column-gap: .5em;
+		padding-inline-start: .5em;
+	}
+
+	menu-block:not(.choice-cards) > [role="radio"]::before {
+		margin-inline: .1em;
 	}
 
 	/* a choice that stands alone begins with its picture, and its ring is at the end */
