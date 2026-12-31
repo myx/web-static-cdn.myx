@@ -3230,6 +3230,12 @@
 			transition: transform 155ms ease-out, opacity 155ms;
 		}
 
+		/* a card has a motion of its own, which would go the other way */
+		menu-section.unfolding > :not(menu-head) {
+			transition: none;
+			animation: mlt-unfold 155ms ease-out;
+		}
+
 		hint-note, .picture-box {
 			transition: opacity 120ms ease-out;
 		}
@@ -3355,6 +3361,10 @@
 
 	@keyframes mlt-stay {
 		from, to { opacity: 1; }
+	}
+
+	@keyframes mlt-unfold {
+		from { opacity: 0; transform: translateY(-.8em); }
 	}
 
 	@keyframes mlt-row-in {

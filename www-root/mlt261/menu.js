@@ -200,6 +200,8 @@ export class MenuStack {
 		if (keyNode?.getAttribute("aria-expanded") !== "true") {
 			return;
 		}
+		// the next change of the menu takes the class away, so what comes later does not move
+		keyNode.closest("menu-head")?.parentNode.classList.add("unfolding");
 		const turnedNode = keyNode.closest("menu-branch, menu-section"), turnedBox = turnedNode.getBoundingClientRect(), hostBox = this.#hostNode.getBoundingClientRect(), hostStyle = getComputedStyle(this.#hostNode);
 		// the head of a menu stays at the top while its rows go by, so a branch begins under it
 		const headHeight = turnedNode.localName === "menu-branch" ? turnedNode.closest("menu-section").querySelector("menu-head")?.offsetHeight ?? 0 : 0;
