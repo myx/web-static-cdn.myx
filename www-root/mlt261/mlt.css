@@ -726,12 +726,24 @@
 		text-decoration: none;
 	}
 
-	view-commands > :is(button, a) {
+	:is(view-commands, form-commands) > :is(button, a) {
 		min-block-size: var(--lt-clickable-sz);
 		min-inline-size: var(--lt-clickable-sz);
 		padding: 0 0.6em;
 		border-radius: var(--lt-radius);
 		cursor: pointer;
+	}
+
+	/* a rule of the place where a command stands wins over this one */
+	:where(.command:not(value-copy > *)) {
+		min-block-size: var(--lt-clickable-sz);
+		padding: .15em 0.6em;
+	}
+
+	@media (pointer: coarse) {
+		:is(index-menu, picked-bar) > button {
+			min-block-size: var(--lt-clickable-sz);
+		}
 	}
 
 	/* A commands row holding nothing visible takes no space and needs no JS to hide it. */

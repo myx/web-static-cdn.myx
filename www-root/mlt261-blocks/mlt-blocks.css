@@ -1600,6 +1600,12 @@
 		align-items: center;
 	}
 
+	@media (pointer: coarse) {
+		block-items > button {
+			min-block-size: var(--lt-clickable-sz);
+		}
+	}
+
 	view-block block-items, view-block[data-kind="figures"] > dl {
 		display: flex;
 		flex-wrap: wrap;
