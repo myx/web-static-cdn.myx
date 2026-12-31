@@ -2291,6 +2291,13 @@
 		cursor: pointer;
 	}
 
+	@media (pointer: coarse) {
+		view-block summary {
+			min-block-size: 44px;
+			align-content: center;
+		}
+	}
+
 	/* On a narrow plane a row is a small card, each value beside the name of its column, so its menu never leaves the screen. */
 	/* one under the other: what is the same stands there once, with its new number */
 	@container plane (inline-size < 700px) {
