@@ -172,6 +172,7 @@
 		.tile:not(:where(td *)) { grid-template-columns: 1.4em minmax(0, 2fr) minmax(0, 3fr) auto auto auto; min-block-size: 2.2em; padding: .15em .6em; }
 		.tile:not(:where(td *))::before { inline-size: 1.2em; block-size: 1.2em; } .tile:not(:where(td *)) > b, .tile:not(:where(td *)) > menu-arrow, .tile:not(:where(td *))::before, .tile:not(:where(td *))::after { grid-row: 1; } .tile:not(:where(td *)) > span { grid-column: 3; } .tile:not(:where(td *)) > span + span { display: none; } .tile:not(:where(td *)) > i { grid-row: 1; } .tile:not(:where(td *)) > .state { grid-column: 4; } .tile:not(:where(td *)) > .count { grid-column: 5; }
 		:is(.command, menu-block button) { min-block-size: 2em; }
+		menu-head { min-block-size: var(--lt-head-height); }
 	}
 	@media (pointer: fine) and (min-width: 1800px) {
 		index-list { grid-template-columns: 1fr 1fr; }

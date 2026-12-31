@@ -2897,8 +2897,8 @@
 		position: sticky;
 		inset-block-start: 0;
 		z-index: 2;
-		min-block-size: var(--lt-head-height);
-		padding: var(--lt-gap);
+		min-block-size: 2.3em;
+		padding: 0 var(--lt-gap);
 		container: menu-head / inline-size;
 	}
 
@@ -2992,6 +2992,14 @@
 		align-items: center;
 		gap: .5em;
 		padding: .4em .5em;
+	}
+
+	menu-note {
+		display: block;
+		padding-inline: calc(var(--lt-gap) / .85);
+		overflow-wrap: anywhere;
+		font-size: .85em;
+		opacity: .85;
 	}
 
 	/* The facts of a menu: striped rows from edge to edge, names in a column as wide as the longest, values in the next, and a long value under its name. */
@@ -3115,7 +3123,7 @@
 	}
 
 	@media (pointer: coarse) {
-		menu-section [role="radio"] {
+		menu-section [role="radio"], menu-head > button {
 			min-block-size: max(44px, var(--lt-clickable-sz));
 		}
 	}
@@ -3189,10 +3197,14 @@
 		accent-color: var(--ui-accent, currentColor);
 	}
 
-	/* the value stands right after the word, and the arrow at the end */
+	/* the word takes the free room, so a value stands at the end of the row, before an arrow */
 	menu-section button::after, menu-label, menu-words, menu-value {
 		flex: 0 1 auto;
 		overflow-wrap: break-word;
+	}
+
+	menu-section button:has(> menu-value)::after, .menu-gauge::after, :has(> menu-value) > :is(menu-label, menu-words) {
+		flex-grow: 1;
 	}
 
 	/* a long one, such as an address, breaks anywhere sooner than run out of its line */

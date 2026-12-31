@@ -234,6 +234,9 @@ export class MenuStack {
 		if (entryData.isHeading) {
 			return el("menu-heading", { ...labelProps(entryData), "data-icon": titleIcon(entryData) }, entryData.label);
 		}
+		if (entryData.isNote) {
+			return el("menu-note", labelProps(entryData), entryData.label);
+		}
 		const entryKey = `${parentKey}/${entryData.id}${entryData.argument === undefined ? "" : `:${entryData.argument}`}`;
 		if (entryData.isGauge) {
 			const { value: gaugeValue, unit: unitText = "" } = entryData;
