@@ -2139,6 +2139,9 @@
 
 	talk-line textarea {
 		field-sizing: content;
+	}
+
+	talk-line :is(textarea, input) {
 		inline-size: 100%;
 		min-block-size: 2.6em;
 		max-block-size: 40vh;
@@ -2146,6 +2149,10 @@
 		border: 1px solid;
 		border-radius: 1.3em;
 		resize: none;
+	}
+
+	talk-line input {
+		font-family: ui-monospace, Menlo, monospace;
 	}
 
 	/* the name of the field stands in it until something is typed, and is read out always */
@@ -2166,14 +2173,14 @@
 		min-block-size: 2.6em;
 	}
 
-	:is(talk-view, output-view) > .button-newest, talk-view button {
+	:is(talk-view, output-view) > .button-newest, talk-view button, talk-line > button {
 		display: inline-flex;
 		align-items: center;
 		gap: .5em;
 		padding-inline: .8em;
 	}
 
-	talk-view > [role="alert"]:not(:empty) {
+	:is(talk-view, output-view) > [role="alert"]:not(:empty) {
 		padding: 0 1em .5em;
 	}
 

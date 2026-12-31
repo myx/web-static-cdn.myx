@@ -143,6 +143,7 @@
 	:is(.tile, pane-block) > b:empty::after { content: "Senza nome"; }
 	or-line > b::after { content: "o"; }
 	summary.more-items::after { content: "Altro"; }
+	summary.more-items[data-count]::after { content: "Ancora " attr(data-count); }
 	summary.more-detail::after { content: "Dettagli"; }
 	summary.all-fields::after { content: "Tutti i campi"; }
 	button.same-lines::after { content: attr(data-count) " righe uguali"; }
@@ -166,7 +167,9 @@
 	button.button-back::after { content: "Indietro"; }
 	button.button-newest::after { content: "Più recenti"; }
 	button.button-send::after { content: "Invia"; }
-	label.label-message::after { content: "Messaggio"; }
+	talk-line > .label-message::after { content: "Messaggio"; }
+	button.button-run::after { content: "Esegui"; }
+	talk-line > .label-command::after { content: "Comando"; }
 	button.button-menu::after { content: "Menu"; }
 	button.button-refresh::after { content: "Aggiorna"; }
 	button.button-clear::after { content: "Cancella"; }

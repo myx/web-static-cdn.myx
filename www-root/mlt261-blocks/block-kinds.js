@@ -7,7 +7,7 @@ import { copyNode } from "../mlt261/copy.js";
 import { ItemCalendar } from "../mlt261/item-calendar.js";
 import { itemNode, stepNode } from "../mlt261/items.js";
 import { setLevel } from "../mlt261/levels.js";
-import { el, raiseState, safeUrl } from "../mlt261/markup.js";
+import { el, frag, raiseState, safeUrl } from "../mlt261/markup.js";
 import { openPanel } from "../mlt261/panel.js";
 import { PartFinder } from "../mlt261/part-finder.js";
 import { shapeNode } from "../mlt261/shape.js";
@@ -169,11 +169,15 @@ export const BLOCK_KINDS = {
 	/** One value alone, as a field writes it. */
 	value: (blockData, blockPath, blockTools) => el("block-value", null, placedNode(blockData.value, blockData.field ?? {}, `${blockPath}/value`, blockTools)),
 
-	/** An item is a value or a block of its own. */
-	list: (blockData, blockPath, blockTools) => el(blockData.isNumbered ? "ol" : "ul", null, ...blockData.items.map((listItem, itemIndex) => {
-		const itemContent = placedNode(listItem, {}, `${blockPath}/${itemIndex}`, blockTools);
-		return itemContent && el("li", null, itemContent);
-	})),
+	/** An item is a value or a block of its own. What is over `maxShown` folds. */
+	list({ items: listItems, isNumbered, maxShown = Infinity }, blockPath, blockTools) {
+		const listTag = isNumbered ? "ol" : "ul", itemNodes = listItems.map((listItem, itemIndex) => {
+			const itemContent = placedNode(listItem, {}, `${blockPath}/${itemIndex}`, blockTools);
+			return itemContent && el("li", null, itemContent);
+		}).filter(Boolean), shownList = el(listTag, null, ...itemNodes.slice(0, maxShown)), foldedNodes = itemNodes.slice(maxShown);
+		return foldedNodes.length === 0 ? shownList
+			: frag([shownList, el("details", null, el("summary", { class: "more-items", "data-count": foldedNodes.length }), el(listTag, { start: isNumbered && maxShown + 1 }, ...foldedNodes))]);
+	},
 
 	steps: (blockData) => el("ol", { class: "steps" }, ...blockData.items.map(stepNode)),
 
@@ -398,6 +402,9 @@ export function updateBlock(drawnBlock, blockData, blockPath, blockTools) {
 		return;
 	}
 	const nextBlock = blockNode(blockData, blockPath, blockTools);
+	if (drawnBlock.querySelector(":scope > details[open] > .more-items")) {
+		nextBlock?.querySelector(":scope > details:has(> .more-items)")?.setAttribute("open", "");
+	}
 	drawnBlock.replaceChildren(...nextBlock?.childNodes ?? []);
 	for (const [dataName, dataText] of [["data-kind", blockData.kind], ["data-id", blockData.id]]) {
 		dataText === undefined ? drawnBlock.removeAttribute(dataName) : drawnBlock.setAttribute(dataName, dataText);

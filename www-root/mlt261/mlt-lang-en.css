@@ -143,6 +143,7 @@
 	:is(.tile, pane-block) > b:empty::after { content: "No name"; }
 	or-line > b::after { content: "or"; }
 	summary.more-items::after { content: "More"; }
+	summary.more-items[data-count]::after { content: attr(data-count) " more"; }
 	summary.more-detail::after { content: "Details"; }
 	summary.all-fields::after { content: "All fields"; }
 	button.same-lines::after { content: attr(data-count) " lines are the same"; }
@@ -166,7 +167,9 @@
 	button.button-back::after { content: "Back"; }
 	button.button-newest::after { content: "Newest"; }
 	button.button-send::after { content: "Send"; }
-	label.label-message::after { content: "Message"; }
+	talk-line > .label-message::after { content: "Message"; }
+	button.button-run::after { content: "Run"; }
+	talk-line > .label-command::after { content: "Command"; }
 	button.button-menu::after { content: "Menu"; }
 	button.button-refresh::after { content: "Refresh"; }
 	button.button-clear::after { content: "Clear"; }

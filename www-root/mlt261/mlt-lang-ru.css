@@ -143,6 +143,7 @@
 	:is(.tile, pane-block) > b:empty::after { content: "Без имени"; }
 	or-line > b::after { content: "или"; }
 	summary.more-items::after { content: "Ещё"; }
+	summary.more-items[data-count]::after { content: "Ещё " attr(data-count); }
 	summary.more-detail::after { content: "Подробности"; }
 	summary.all-fields::after { content: "Все поля"; }
 	button.same-lines::after { content: "Строк без изменений: " attr(data-count); }
@@ -166,7 +167,9 @@
 	button.button-back::after { content: "Назад"; }
 	button.button-newest::after { content: "Новейшее"; }
 	button.button-send::after { content: "Отправить"; }
-	label.label-message::after { content: "Сообщение"; }
+	talk-line > .label-message::after { content: "Сообщение"; }
+	button.button-run::after { content: "Выполнить"; }
+	talk-line > .label-command::after { content: "Команда"; }
 	button.button-menu::after { content: "Меню"; }
 	button.button-refresh::after { content: "Обновить"; }
 	button.button-clear::after { content: "Очистить"; }
