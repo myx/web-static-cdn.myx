@@ -2394,6 +2394,33 @@
 		}
 	}
 
+	/* A page made of cards: one column in the middle, no wider than a line reads well */
+	page-cards {
+		display: grid;
+		gap: .8em;
+		align-content: start;
+		box-sizing: border-box;
+		inline-size: 100%;
+		max-inline-size: 62em;
+		margin-inline: auto;
+		padding: .7em;
+	}
+
+	page-cards:empty {
+		display: none;
+	}
+
+	.card {
+		display: grid;
+		gap: .4em;
+		padding: .7em .8em;
+		border: 1px solid var(--ui-line, currentColor);
+	}
+
+	.card > h2 {
+		font-size: .95em;
+	}
+
 	pane-block {
 		display: grid;
 		grid-template-columns: 2em minmax(0, 1fr);
