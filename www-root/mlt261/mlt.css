@@ -2633,7 +2633,7 @@
 		text-align: center;
 	}
 
-	plane:is([data-net="offline"], [data-net="connecting"]):not(:has(> screen:is(.offline, .connecting):not(.ui-disappear, .ui-hide))) {
+	plane:is([data-net="offline"], [data-net="connecting"]):not(:has(> screen:is(.offline, .connecting):not(.ui-disappear, .ui-inactive, .ui-hide))) {
 		--lt-net-line: 1;
 
 		> net-line.connection {
