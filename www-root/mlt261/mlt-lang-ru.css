@@ -159,7 +159,7 @@
 	button.button-copy::after { content: "Копировать"; }
 	button.button-copy-table::after { content: "Копировать как CSV"; }
 	button.button-help::after { content: "Справка"; }
-	button.button-close::after { content: "Закрыть"; }
+	:is(button.button-close, pane-shade)::after { content: "Закрыть"; }
 	button.picture-open::after { content: "Показать крупно"; }
 	button.button-cancel::after { content: "Отмена"; }
 	button.button-confirm::after { content: "ОК"; }

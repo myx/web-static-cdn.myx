@@ -100,7 +100,7 @@ export class Plane {
 			if (contextOver) {
 				rootElement.dataset.contextOver = contextOver;
 				this.context.tabIndex = -1;
-				this.#shadeNode = rootElement.appendChild(el("pane-shade"));
+				this.#shadeNode = rootElement.appendChild(el("pane-shade", { role: "button" }));
 				this.#shadeNode.mltClick = () => this.closeContext();
 				// a window that turns puts the pane beside the page, and never lets one that stood there fall over it
 				// put off, because a size changed while sizes are told is an error of the page

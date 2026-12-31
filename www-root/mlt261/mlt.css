@@ -2844,6 +2844,11 @@
 		background-color: rgb(0 0 0 / 0.45);
 	}
 
+	/* on a phone with a screen reader the cover is the only way to close the pane */
+	pane-shade::after {
+		font-size: 0;
+	}
+
 	context-screen.-lt-open ~ pane-shade {
 		visibility: visible;
 		opacity: 1;

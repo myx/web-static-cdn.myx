@@ -159,7 +159,7 @@
 	button.button-copy::after { content: "Copia"; }
 	button.button-copy-table::after { content: "Copia come CSV"; }
 	button.button-help::after { content: "Aiuto"; }
-	button.button-close::after { content: "Chiudi"; }
+	:is(button.button-close, pane-shade)::after { content: "Chiudi"; }
 	button.picture-open::after { content: "Mostra in grande"; }
 	button.button-cancel::after { content: "Annulla"; }
 	button.button-confirm::after { content: "OK"; }
