@@ -333,7 +333,7 @@ const VALUE_WRITERS = {
 		});
 	},
 	/** The mark of a state. Its words come from the stylesheet of the language. That of a check has a picture too, so none is told by its colour alone. */
-	state: (stateValue) => el("i", { class: "state", "data-state": stateValue, "data-i": { "check-well": "check", "check-warning": "warn", "check-failed": "close", "check-unknown": "question" }[stateValue] }),
+	state: (stateValue) => el("i", { class: "state", "data-state": stateValue, "data-i": { "check-well": "check", "check-warning": "warn", "check-failed": "close", "check-unknown": "question", added: "add", changed: "edit", removed: "remove" }[stateValue] }),
 	password: () => "••••••"
 };
 

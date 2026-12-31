@@ -112,6 +112,9 @@
 	:where(.state[data-state="queued"])::after { content: "В очереди"; }
 	:where(.state[data-state="failed"])::after { content: "Не удалось"; }
 	:where(.state[data-state="suspended"])::after { content: "Приостановлено"; }
+	:where(.state[data-state="added"])::after { content: "Добавлено"; }
+	:where(.state[data-state="changed"])::after { content: "Изменено"; }
+	:where(.state[data-state="removed"])::after { content: "Удалено"; }
 	.state[data-state="check-well"]::after { content: "В порядке"; }
 	.state[data-state="check-warning"]::after { content: "Предупреждение"; }
 	.state[data-state="check-failed"]::after { content: "Сбой"; }

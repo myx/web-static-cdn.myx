@@ -112,6 +112,9 @@
 	:where(.state[data-state="queued"])::after { content: "Queued"; }
 	:where(.state[data-state="failed"])::after { content: "Failed"; }
 	:where(.state[data-state="suspended"])::after { content: "Suspended"; }
+	:where(.state[data-state="added"])::after { content: "Added"; }
+	:where(.state[data-state="changed"])::after { content: "Changed"; }
+	:where(.state[data-state="removed"])::after { content: "Removed"; }
 	.state[data-state="check-well"]::after { content: "Well"; }
 	.state[data-state="check-warning"]::after { content: "Warning"; }
 	.state[data-state="check-failed"]::after { content: "Failed"; }

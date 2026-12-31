@@ -2245,6 +2245,25 @@
 		padding-inline-start: 1.6em;
 	}
 
+	view-block .changes {
+		padding: 0;
+		gap: var(--lt-gap);
+		list-style: none;
+	}
+
+	view-block .changes > li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		column-gap: var(--lt-gap);
+		align-items: baseline;
+		overflow-wrap: anywhere;
+	}
+
+	view-block .changes > li > small {
+		grid-column: 1 / -1;
+		opacity: .75;
+	}
+
 	view-block li.open {
 		list-style-type: "\2610  ";
 	}
