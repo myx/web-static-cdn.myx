@@ -303,6 +303,8 @@
 	:is([data-i^="device"], [data-icon^="device"])::before { mask-image: url(i/device.svg); }
 	:is([data-i^="group"], [data-icon^="group"])::before { mask-image: url(i/group.svg); }
 	:is([data-i^="person"], [data-icon^="person"])::before { mask-image: url(i/person.svg); }
+	/* a name of its own, since an application gives its groups a picture of their own */
+	:is([data-i="everyone"], [data-icon="everyone"])::before { mask-image: url(i/group.svg); }
 	:is([data-i="account"], [data-icon="account"])::before { mask-image: url(i/account.svg); }
 	:is([data-i="danger"], [data-icon="danger"])::before { mask-image: url(i/danger.svg); }
 	:is([data-i="error"], [data-icon="error"])::before { mask-image: url(i/error.svg); }
@@ -3145,8 +3147,9 @@
 	menu-section [role="radio"]::before {
 		content: "";
 		flex: none;
-		inline-size: 0.7em;
-		block-size: 0.7em;
+		inline-size: 1.05em;
+		block-size: 1.05em;
+		padding: .17em;
 		background: none;
 		mask: none;
 		border: 2px solid;
@@ -3170,7 +3173,7 @@
 		rotate: 45deg;
 	}
 
-	/* a style that gives the ring a padding has a dot in it, and others fill it */
+	/* the padding of the ring makes a dot of it */
 	menu-section [aria-checked="true"]::before {
 		background: currentColor content-box;
 	}

@@ -99,7 +99,7 @@ export function interfaceMenu(menuPlane, { language: languageOptions = {}, look:
 			blocks: [
 				...languageNames.length > 1 ? [choiceEntries("interface-language", languageLabels, "", () => "language"), choiceEntries("interface-language", { browser: null, system: null }, "", () => "automatic")] : [],
 				Object.keys(shownLooks).length > 1 || lookOptions.everyone ? [{ id: "interface-looks", isHeading: true, icon: "palette" }, ...choiceEntries("interface-look", shownLooks, Object.keys(shownLooks)[0])] : [],
-				choiceEntries("interface-side", { end: null, start: null }, getComputedStyle(rootNode).getPropertyValue("--lt-pane-start").trim() === "1" ? "start" : "end", (sideName) => ({ everyone: "group", end: "side-end", start: "side-start" })[sideName]),
+				choiceEntries("interface-side", { end: null, start: null }, getComputedStyle(rootNode).getPropertyValue("--lt-pane-start").trim() === "1" ? "start" : "end", (sideName) => ({ everyone: "everyone", end: "side-end", start: "side-start" })[sideName]),
 				[{ id: "interface-size", isGauge: true, icon: "letters", value: Number(ownText("interface-size") || 100), unit: "%", ...SIZE_RANGE }],
 				...ownBlocks
 			]
