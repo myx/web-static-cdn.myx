@@ -1454,6 +1454,8 @@ export class KeptFiles {
 			this.#registration.waiting && this.#offerVersion();
 			this.#watchVersion();
 			this.#registration.addEventListener("updatefound", () => this.#watchVersion());
+			// an installed application stays open for days, and with nobody signed in no connection comes back
+			addEventListener("visibilitychange", ({ target }) => target.visibilityState === "visible" && this.look());
 		}
 		return this.#registration !== null;
 	}
