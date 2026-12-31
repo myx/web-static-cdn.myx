@@ -101,7 +101,9 @@ export class Plane {
 				rootElement.dataset.contextOver = contextOver;
 				this.context.tabIndex = -1;
 				this.#shadeNode = rootElement.appendChild(el("pane-shade", { role: "button" }));
-				this.#shadeNode.mltClick = () => this.closeContext();
+				const closeButton = buttonNode("close");
+				this.#shadeNode.mltClick = closeButton.mltClick = () => this.closeContext();
+				this.context.querySelector(":scope > menu-head")?.append(el("menu-title", { class: "menu-pane", "data-icon": "menu" }), closeButton);
 				// a window that turns puts the pane beside the page, and never lets one that stood there fall over it
 				// put off, because a size changed while sizes are told is an error of the page
 				const sizeObserver = new ResizeObserver(() => setTimeout(() => this.isContextOver && !this.#wasOver ? this.closeContext() : this.checkContext()));

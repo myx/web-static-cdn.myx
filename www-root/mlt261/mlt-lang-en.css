@@ -170,7 +170,7 @@
 	talk-line > .label-message::after { content: "Message"; }
 	button.button-run::after { content: "Run"; }
 	talk-line > .label-command::after { content: "Command"; }
-	button.button-menu::after { content: "Menu"; }
+	:is(button.button-menu, .menu-pane)::after { content: "Menu"; }
 	button.button-refresh::after { content: "Refresh"; }
 	button.button-clear::after { content: "Clear"; }
 	button.button-show-more::after { content: "More"; }

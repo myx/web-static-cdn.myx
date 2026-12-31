@@ -2912,8 +2912,41 @@
 		gap: calc(var(--lt-gap) * 1.5);
 	}
 
+	/* the head of the pane itself: only over the page, where the pane needs a button to close it */
+	context-screen > menu-head {
+		display: none;
+	}
+
+	plane[data-context-over] > context-screen:has(> menu-head) {
+		display: flex;
+		flex-direction: column;
+		padding-block-start: var(--lt-safe-top);
+	}
+
+	plane[data-context-over] > context-screen > menu-head {
+		display: flex;
+		flex: none;
+		padding-inline: calc(var(--lt-gap) + var(--lt-safe-start) * var(--lt-pane-start)) calc(var(--lt-gap) + var(--lt-safe-end) * (1 - var(--lt-pane-start)));
+	}
+
+	plane[data-context-over] > context-screen > menu-head + context-body {
+		flex: 1 1 0;
+		min-block-size: 0;
+		padding-block-start: 0;
+	}
+
+	@container plane (inline-size >= 800px) {
+		plane[data-context-over="narrow"] > context-screen > menu-head {
+			display: none;
+		}
+	}
+
 	/* the button gives way first: its word goes to a second line, which is cut off, and its picture stays */
-	menu-head > :is(.button-back, .button-clear) {
+	menu-head > :is(.button-back, .button-clear, .button-close) {
+		display: flex;
+		align-items: center;
+		gap: calc(var(--lt-gap) * 1.5);
+		padding: var(--lt-gap);
 		flex: 0 9999 auto;
 		flex-wrap: wrap;
 		justify-content: flex-end;
@@ -2922,7 +2955,7 @@
 		overflow: clip;
 	}
 
-	menu-head > :is(.button-back, .button-clear)::before {
+	menu-head > :is(.button-back, .button-clear, .button-close)::before {
 		block-size: 100%;
 	}
 
@@ -2935,7 +2968,7 @@
 
 	/* the picture alone in every head of a narrow pane, so that the arrows stand under each other */
 	@container menu-head (inline-size < 14em) {
-		menu-head > .button-clear {
+		menu-head > :is(.button-clear, .button-close) {
 			flex-basis: 0;
 		}
 
