@@ -42,7 +42,8 @@
 	modal-screen:is([data-kind=error], [data-kind=danger]) { color: var(--ui-bad); background-color: var(--ui-bad-back); --ui-head: var(--ui-bad-head); } modal-screen[data-kind=danger] { --ui-head: var(--ui-bad-head-harm); }
 	:is(.command, menu-block button), :is(view-commands, form-commands) > :is(button, a) { color: var(--ui-command-ink); background-color: var(--ui-command); }
 	@media (hover: hover) { :is(.command, menu-block button):hover, :is(view-commands, form-commands) > :is(button, a):hover { color: var(--ui-ink); background-color: var(--ui-raised); border-color: var(--ui-line); } }
-	:is(menu-block button, view-commands > button)[aria-disabled=true] { border-color: var(--ui-line); }
+	:is(menu-block button, view-commands > button, block-items > button)[aria-disabled=true] { border-color: var(--ui-line); }
+	block-items > button.danger { color: var(--ui-bad); }
 	:is(.command, menu-block button).danger, :is(view-commands, form-commands) > button.danger { color: var(--ui-bad); background-color: var(--ui-bad-back); }
 	:is(view-commands > .main, form-commands > button[type=submit]:not(.danger)) { color: var(--ui-main-ink); background-color: var(--ui-main); }
 	index-header { color: var(--ui-title); background-color: var(--ui-back); }
@@ -86,7 +87,7 @@
 	line-plot > i { outline: 2px solid var(--ui-back); }
 	text-compare td { border-width: 0; }
 	[data-edge="start"] > side-pane { border-inline-end-width: 1px; border-inline-end-style: solid; } [data-edge="end"] > side-pane { border-inline-start-width: 1px; border-inline-start-style: solid; } [data-edge="top"] > side-pane { border-block-end-width: 1px; border-block-end-style: solid; } [data-edge="bottom"] > side-pane { border-block-start-width: 1px; border-block-start-style: solid; }
-	:is(menu-block button, view-commands > button)[aria-disabled=true] { border-width: 1px; border-style: dashed; box-shadow: none; }
+	:is(menu-block button, view-commands > button, block-items > button)[aria-disabled=true] { border-width: 1px; border-style: dashed; box-shadow: none; }
 	board-panel, stage-card { border-width: 1px; border-style: solid; } stage-tabs > button { border-width: 0 0 3px; border-style: solid; } .can-drop:not(.drop-here) { outline: 1px dashed; }
 	:is(problem-row, balloon-note) { border-style: solid; border-width: 1px 1px 1px .3em; }
 	:is(output-line, text-body .found)[aria-current] { outline: 2px solid var(--ui-accent, currentColor); outline-offset: -2px; }
@@ -170,12 +171,13 @@
 	:is(.command, menu-block button, view-commands > :is(button, a)):is([data-i=add], [data-icon=add], [data-i=retry], [data-icon=retry], .main) { --ui-tint-text: light-dark(var(--tint-ink, #050), #f1f2f7); --ui-tint-fill: light-dark(var(--tint, #efe), color-mix(in srgb, var(--tint, #efe) 18%, #1c1f29)); }
 	:is(.command, menu-block button, view-commands > :is(button, a)):is([data-i=close], [data-icon=close], [data-i=clear], [data-icon=clear]) { --ui-tint-text: light-dark(var(--tint-ink, #005), #f1f2f7); --ui-tint-fill: light-dark(var(--tint, #eef), color-mix(in srgb, var(--tint, #eef) 18%, #1c1f29)); }
 	:is(.command, menu-block button, view-commands > button).button-cancel { --ui-tint-text: light-dark(var(--tint-ink, #333), #f1f2f7); --ui-tint-fill: light-dark(var(--tint, #ccc), color-mix(in srgb, var(--tint, #ccc) 18%, #1c1f29)); }
-	menu-block:has(> [role=radio]) { color: light-dark(#553, #f1f2f7); background-color: light-dark(#ffc, color-mix(in srgb, #ffc 18%, #1c1f29)); } menu-block > [role=radio][aria-checked]:where(:not(:active)) { color: inherit; background-color: transparent; }
+	menu-block:not(.choice-cards):has(> :is([role=radio], .menu-gauge)) { color: light-dark(#553, #f1f2f7); background-color: light-dark(#ffc, color-mix(in srgb, #ffc 18%, #1c1f29)); } menu-block:not(.choice-cards) > [role=radio][aria-checked]:where(:not(:active)) { color: inherit; background-color: transparent; }
+	.choice-cards > button { --ui-tint-text: light-dark(#066, #f1f2f7); --ui-tint-fill: light-dark(#eff, color-mix(in srgb, #eff 18%, #1c1f29)); } .choice-cards > button:has(> [data-icon=automatic]) { --ui-tint-text: light-dark(#050, #f1f2f7); --ui-tint-fill: light-dark(#efe, color-mix(in srgb, #efe 18%, #1c1f29)); }
 	:is(.command, menu-block button, view-commands > button, form-commands > button).danger { color: light-dark(#500, #ffb0a9); background-color: light-dark(#fee, #521614); }
 	@media (hover: hover) {
 		:is(.command, menu-block button, view-commands > button, form-commands > button).danger:not(:active):hover { color: light-dark(#500, #ffb0a9); background-color: light-dark(#fff, #6b211e); }
-		menu-block:has(> [role=radio]):hover { background-color: light-dark(#fff, #4a4a44); }
-		menu-block > [role=radio][aria-checked]:not(:active):hover { color: inherit; background-color: transparent; }
+		menu-block:not(.choice-cards):has(> :is([role=radio], .menu-gauge)):hover { background-color: light-dark(#fff, #4a4a44); }
+		menu-block:not(.choice-cards) > [role=radio][aria-checked]:not(:active):hover { color: inherit; background-color: transparent; }
 	}
 	screen-body input:not([type=checkbox], [type=radio], modal-body *, search-field > *) { background-color: light-dark(#fff, #0d0f14); border-color: light-dark(#777, #8a8fa3) light-dark(#ccc, #4a4e5e) light-dark(#ccc, #4a4e5e) light-dark(#777, #8a8fa3); }
 	view-commands > .main:not(:hover, :active) { color: var(--ui-front-ink, var(--ui-tint-text)); background-color: var(--ui-front, var(--ui-tint-fill)); }
@@ -191,7 +193,7 @@
 		--look-pressed: inset .1em .1em .1em rgb(0 0 0 / .75), .01em .01em .01em rgb(0 0 0 / .25);
 		--look-chosen: inset 0 0 .6em .1em #7ff, 0 0 0 .12em var(--ui-title), 0 0 .6em .5em #7ff;
 	}
-	:is(button, a, input, select, textarea, summary):focus-visible { outline: .15em solid var(--ui-title); outline-offset: .1em; box-shadow: 0 0 .5em .45em #7ff; }
+	:is(button, a, input:not(search-field > input), select, textarea, summary):focus-visible { outline: .15em solid var(--ui-title); outline-offset: var(--lt-ring-gap, .1em); box-shadow: 0 0 .5em .45em #7ff; }
 	/* counted from the corner above, so the stripes of a head that sticks there go on in the pane */
 	body, context-screen, menu-section[data-menu=top] > menu-head { background-image: repeating-linear-gradient(225deg, var(--ui-pane) 0 10px, var(--ui-pane-stripe) 10px 20px); }
 	:is(screen.session, screen.task) > screen-head { background-image: repeating-linear-gradient(-45deg, var(--ui-pane) 0 10px, var(--ui-pane-stripe) 10px 20px); }
@@ -201,7 +203,7 @@
 	/* a shadow on a masked picture is cut by its mask, so it is given to the element around it */
 	header-side > button, header-logo { filter: drop-shadow(0 0 .75pt currentColor); } view-image[data-i] { filter: drop-shadow(.1em .1em .1em #000) drop-shadow(-.1em -.1em .1em #fff); }
 	screen-head input[type=search]:not(search-field > input) { border-width: .1em; border-radius: 2em; }
-	search-field { border-width: .1em; box-shadow: inset .125em .125em .2em rgb(0 0 0 / .5); } search-field:focus-within { outline: .15em solid var(--ui-title); outline-offset: .1em; box-shadow: 0 0 .5em .45em #7ff; }
+	search-field { border-width: .1em; box-shadow: inset .125em .125em .2em rgb(0 0 0 / .5); } search-field:has(> input:focus-visible) { outline: .15em solid var(--ui-title); outline-offset: .1em; box-shadow: 0 0 .5em .45em #7ff; }
 	modal-body :is(form-row, form-search) > :is(input:not([type=checkbox]), select, textarea) { border-width: .1em; border-radius: 1em; box-shadow: inset .125em .125em .2em rgb(0 0 0 / .5); }
 	screen-body input:not([type=checkbox], [type=radio], modal-body *, search-field > *) { border-radius: .5em; }
 	index-header, :is(.card, .card > view-block:first-child) > h2 { background-image: linear-gradient(rgb(255 255 255 / .22), transparent 55%, rgb(0 0 0 / .18)); } index-header { box-shadow: .1em .25em .4em rgb(0 0 0 / .45); } .card > index-header { box-shadow: none; }
@@ -214,7 +216,7 @@
 	:is(.command, menu-block button)[aria-pressed=true] { box-shadow: var(--look-chosen); }
 
 	/* the choices of a menu lie in one raised box */
-	menu-block:has(> [role=radio]) { border-radius: .25em; box-shadow: var(--look-raised); } menu-block > [role=radio][aria-checked] { box-shadow: none; }
+	menu-block:not(.choice-cards):has(> :is([role=radio], .menu-gauge)) { border-radius: .25em; box-shadow: var(--look-raised); } menu-block:not(.choice-cards) > [role=radio][aria-checked] { box-shadow: none; }
 
 	.tile { border-width: .05em; border-radius: 1em; box-shadow: -.025em -.025em .05em light-dark(#fff, #444), .2em .2em .3em rgb(0 0 0 / .66); }
 	.tile > b { scale: 1 1.125; }
@@ -259,7 +261,8 @@
 	screen-body > view-image[data-i] { inline-size: min(10.6em, 75%); margin-block-end: 1em; } screen-body > view-image[data-i] ~ view-text { font-size: 1.4em; line-height: 1.3; }
 	modal-body > view-image[data-i] { inline-size: min(8.8em, 60%); } modal-body > view-text { font-size: 1.2em; line-height: 1.3; }
 	modal-body :is(form-row, form-search) > input:not([type=checkbox], [type=radio]) { padding-block: .2em; padding-inline-start: .75em; font-size: 1.3em; line-height: 1.3; } modal-body > view-commands { justify-content: flex-end; }
-	menu-block:has(> [role=radio]) { margin: var(--lt-gap); padding: 0; gap: 0; } menu-block > [role=radio] { font-size: .85em; }
+	menu-block { margin: var(--lt-gap); padding: 0; } menu-block + menu-block { margin-block-start: 1.4em; } menu-heading[data-icon] { padding: .2em .4em 0; gap: .3em; line-height: 1.3; }
+	menu-block:not(.choice-cards):has(> :is([role=radio], .menu-gauge)) { gap: 0; } .menu-gauge { gap: 0 .3em; padding: .2em .4em; } menu-block:not(.choice-cards) > [role=radio] { gap: .5em; padding-inline-start: 1em; font-size: .87em; } menu-section [role=radio]::before { padding: .17em; inline-size: 1.05em; block-size: 1.05em; }
 	header-side > button[data-i]::before { inline-size: 2em; block-size: 2em; }
 	.-ui-scrollable { scrollbar-width: thin; }
 }

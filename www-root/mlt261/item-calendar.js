@@ -3,6 +3,7 @@
 import { buttonNode } from "./buttons.js";
 import { itemNode } from "./items.js";
 import { el, replaceChildren, setText } from "./markup.js";
+import "./size-watch.js";
 import { syncList } from "./sync-list.js";
 import { momentDate, pageLanguage } from "./values.js";
 
@@ -78,10 +79,11 @@ export class ItemCalendar {
 			this.#faultNode, this.#noneNode, this.#sheetNode));
 		this.#takeWidth(this.#calendarNode.clientWidth);
 		// a screen that comes back has a size again, and its line of now goes on
-		new ResizeObserver(([{ contentRect: shownBox }]) => {
+		this.#calendarNode.sizeObserver = new ResizeObserver(([{ contentRect: shownBox }]) => {
 			// what is drawn while sizes are told is an error of the page
 			shownBox.width > 0 && this.#dayList.length > 0 && setTimeout(() => this.#takeWidth(shownBox.width) ? this.open() : this.#minuteTimer || this.#draw());
-		}).observe(this.#calendarNode);
+		});
+		this.#calendarNode.sizeObserver.observe(this.#calendarNode);
 	}
 
 	/** Shows a view of the span that holds this day. Without them the ones that are shown. The service is asked where the span is another one. */
@@ -123,7 +125,10 @@ export class ItemCalendar {
 			if (askNumber !== this.#askNumber) {
 				return;
 			}
-			replaceChildren(this.#faultNode, el("find-fault", { role: "alert" }, el("span", null, readError.detail ?? readError.message), Object.assign(buttonNode("retry", null, { look: "command" }), { onclick: () => this.refresh() })));
+			replaceChildren(this.#faultNode, el("find-fault", { role: "alert" }, el("span", null, readError.detail ?? readError.message), Object.assign(buttonNode("retry", null, { look: "command" }), { onclick: () => {
+				this.#focusView();
+				this.refresh();
+			} })));
 		}
 		this.#calendarNode.removeAttribute("aria-busy");
 	}
@@ -144,6 +149,10 @@ export class ItemCalendar {
 	/** The sheet is built anew, so the focus goes to the name of the view. */
 	#openDay(dayText) {
 		this.open({ view: "day", day: dayText });
+		this.#focusView();
+	}
+
+	#focusView() {
 		this.#viewsNode.querySelector("[aria-pressed=true]").focus();
 	}
 

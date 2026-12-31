@@ -42,7 +42,8 @@
 	modal-screen:is([data-kind=error], [data-kind=danger]) { color: var(--ui-bad); background-color: var(--ui-bad-back); --ui-head: var(--ui-bad-head); } modal-screen[data-kind=danger] { --ui-head: var(--ui-bad-head-harm); }
 	:is(.command, menu-block button), :is(view-commands, form-commands) > :is(button, a) { color: var(--ui-command-ink); background-color: var(--ui-command); }
 	@media (hover: hover) { :is(.command, menu-block button):hover, :is(view-commands, form-commands) > :is(button, a):hover { color: var(--ui-ink); background-color: var(--ui-raised); border-color: var(--ui-line); } }
-	:is(menu-block button, view-commands > button)[aria-disabled=true] { border-color: var(--ui-line); }
+	:is(menu-block button, view-commands > button, block-items > button)[aria-disabled=true] { border-color: var(--ui-line); }
+	block-items > button.danger { color: var(--ui-bad); }
 	:is(.command, menu-block button).danger, :is(view-commands, form-commands) > button.danger { color: var(--ui-bad); background-color: var(--ui-bad-back); }
 	:is(view-commands > .main, form-commands > button[type=submit]:not(.danger)) { color: var(--ui-main-ink); background-color: var(--ui-main); }
 	index-header { color: var(--ui-title); background-color: var(--ui-back); }
@@ -86,7 +87,7 @@
 	line-plot > i { outline: 2px solid var(--ui-back); }
 	text-compare td { border-width: 0; }
 	[data-edge="start"] > side-pane { border-inline-end-width: 1px; border-inline-end-style: solid; } [data-edge="end"] > side-pane { border-inline-start-width: 1px; border-inline-start-style: solid; } [data-edge="top"] > side-pane { border-block-end-width: 1px; border-block-end-style: solid; } [data-edge="bottom"] > side-pane { border-block-start-width: 1px; border-block-start-style: solid; }
-	:is(menu-block button, view-commands > button)[aria-disabled=true] { border-width: 1px; border-style: dashed; box-shadow: none; }
+	:is(menu-block button, view-commands > button, block-items > button)[aria-disabled=true] { border-width: 1px; border-style: dashed; box-shadow: none; }
 	board-panel, stage-card { border-width: 1px; border-style: solid; } stage-tabs > button { border-width: 0 0 3px; border-style: solid; } .can-drop:not(.drop-here) { outline: 1px dashed; }
 	:is(problem-row, balloon-note) { border-style: solid; border-width: 1px 1px 1px .3em; }
 	:is(output-line, text-body .found)[aria-current] { outline: 2px solid var(--ui-accent, currentColor); outline-offset: -2px; }

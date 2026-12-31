@@ -3,6 +3,7 @@
 import { buttonNode } from "./buttons.js";
 import { followPointer } from "./drag.js";
 import { el } from "./markup.js";
+import "./size-watch.js";
 
 /** The size of a side and one step of the keys, in percent of the whole. */
 const LEAST_SIZE = 15, GREATEST_SIZE = 70, SIZE_STEP = 5;
@@ -15,6 +16,7 @@ export class SidePane {
 	#onToggle;
 	#openerNode = null;
 	#wasOver = false;
+	#openLife = null;
 
 	/** What stands in `hostNode` goes into `contentNode`. The application fills `bodyNode`. */
 	constructor(hostNode, { label: sideLabel, edge: edgeName = "end", size: sideSize = 30, onSize = () => {}, onToggle = () => {} }) {
@@ -32,13 +34,6 @@ export class SidePane {
 		const growsOn = () => isAcross ? isFirst === (getComputedStyle(splitNode).direction === "ltr") : isFirst;
 		closeButton.addEventListener("click", () => this.close());
 		shadeNode.addEventListener("click", () => this.close());
-		splitNode.addEventListener("keydown", (keyEvent) => {
-			if (keyEvent.key === "Escape" && this.isOpen && this.isOver) {
-				keyEvent.preventDefault();
-				keyEvent.stopPropagation();
-				this.close();
-			}
-		});
 		this.#edgeNode.addEventListener("keydown", (keyEvent) => {
 			const sizeStep = growsOn() ? SIZE_STEP : -SIZE_STEP, newSize = { Home: LEAST_SIZE, End: GREATEST_SIZE, [isAcross ? "ArrowRight" : "ArrowDown"]: this.#sideSize + sizeStep, [isAcross ? "ArrowLeft" : "ArrowUp"]: this.#sideSize - sizeStep }[keyEvent.key];
 			if (newSize !== undefined) {
@@ -64,12 +59,14 @@ export class SidePane {
 			});
 		});
 		// one that stood beside the content never falls over it as the window gets narrow
-		new ResizeObserver(() => {
+		// put off, because a size changed while sizes are told is an error of the page
+		splitNode.sizeObserver = new ResizeObserver(() => setTimeout(() => {
 			if (this.isOpen && this.isOver && !this.#wasOver) {
 				this.close();
 			}
 			this.#holdContent();
-		}).observe(splitNode);
+		}));
+		splitNode.sizeObserver.observe(splitNode);
 	}
 
 	get isOpen() {
@@ -87,6 +84,16 @@ export class SidePane {
 		}
 		this.#sideNode.hidden = false;
 		this.#openerNode = document.activeElement;
+		this.#openLife = new AbortController();
+		// the plane takes Escape on its way down, so the side hears it before that, and after what is open in it, which hears it at the window
+		document.addEventListener("keydown", (keyEvent) => {
+			// a side that went with its screen is held by nothing else
+			this.#sideNode.isConnected || this.#openLife.abort();
+			if (keyEvent.key === "Escape" && !keyEvent.defaultPrevented && this.isOver && this.#sideNode.parentNode.contains(keyEvent.target)) {
+				keyEvent.preventDefault();
+				this.close();
+			}
+		}, { capture: true, signal: this.#openLife.signal });
 		this.#holdContent();
 		this.#wasOver && this.#sideNode.querySelector(".button-close").focus();
 		this.#onToggle(true);
@@ -97,6 +104,7 @@ export class SidePane {
 			return;
 		}
 		const hadFocus = this.#sideNode.contains(document.activeElement);
+		this.#openLife.abort();
 		this.#sideNode.hidden = true;
 		this.#holdContent();
 		hadFocus && this.#openerNode?.focus();

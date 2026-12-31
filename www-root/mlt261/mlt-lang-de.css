@@ -186,6 +186,15 @@
 	.menu-test-dialogs::after { content: "Dialoge"; }
 	.menu-test-connection::after { content: "Verbindung"; }
 	.menu-test-page::after { content: "Zurück zur Seite"; }
+	.menu-interface::after { content: "Oberfläche"; }
+	.menu-interface-language-browser::after { content: "Browsersprache"; }
+	.menu-interface-language-system::after { content: "Systemsprache"; }
+	.menu-interface-look-everyone::after { content: "Wie für alle eingestellt"; }
+	.menu-interface-side-everyone::after { content: "Menü wie für alle eingestellt"; }
+	.menu-interface-looks::after { content: "Aussehen"; }
+	.menu-interface-side-end::after { content: "Menü rechts"; }
+	.menu-interface-side-start::after { content: "Menü links"; }
+	.menu-interface-size::after { content: "Textgröße"; }
 
 	/* a calendar */
 	button.button-calendar-back::after { content: "Früher"; }

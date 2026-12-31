@@ -186,6 +186,15 @@
 	.menu-test-dialogs::after { content: "Dialogs"; }
 	.menu-test-connection::after { content: "Connection"; }
 	.menu-test-page::after { content: "Back to the page"; }
+	.menu-interface::after { content: "Interface"; }
+	.menu-interface-language-browser::after { content: "Browser language"; }
+	.menu-interface-language-system::after { content: "System language"; }
+	.menu-interface-look-everyone::after { content: "As set for everyone"; }
+	.menu-interface-side-everyone::after { content: "Menu as set for everyone"; }
+	.menu-interface-looks::after { content: "Look & Feel"; }
+	.menu-interface-side-end::after { content: "Menu on the right"; }
+	.menu-interface-side-start::after { content: "Menu on the left"; }
+	.menu-interface-size::after { content: "Size of the text"; }
 
 	/* a calendar */
 	button.button-calendar-back::after { content: "Before"; }

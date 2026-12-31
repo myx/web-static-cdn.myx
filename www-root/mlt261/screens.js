@@ -3,6 +3,7 @@
 
 import { buttonNode } from "./buttons.js";
 import { moveNode } from "./motion.js";
+import { watchParts } from "./size-watch.js";
 
 /** Priority bands. A screen entering destroys every current view whose priority is <= its own. */
 export const PRIORITY = Object.freeze({
@@ -146,7 +147,12 @@ export class ScreenAbstract {
 		this.screen && moveNode(this.screen, "ui-disappear", () => {
 			// it may have been entered again meanwhile
 			if (this.status === "initial") {
-				this.isKept ? this.screen.classList.add("ui-hide") : this.screen.remove();
+				if (this.isKept) {
+					this.screen.classList.add("ui-hide");
+					watchParts(this.screen, false);
+				} else {
+					this.screen.remove();
+				}
 			}
 		});
 	}
@@ -305,6 +311,9 @@ export class ScreenModal extends ScreenAbstract {
 
 	insert(ownerPlane) {
 		const lowerScreen = this.parent;
+		// noted before the layer comes: the plane holds the page from then on, and what this box does not hold it cannot let go
+		this.#openerNode = document.activeElement;
+		this.#heldNodes = [...ownerPlane.element.children].filter((besideNode) => !(lowerScreen?.isBlocker && besideNode === lowerScreen.screen) && besideNode.localName !== "balloon-stack" && !besideNode.inert);
 		if (lowerScreen && lowerScreen.isBlocker) {
 			this.blocker = lowerScreen;
 			lowerScreen.checkFocused();
@@ -316,8 +325,6 @@ export class ScreenModal extends ScreenAbstract {
 			ownerPlane.enter(newBlocker);
 		}
 		super.insert(ownerPlane);
-		this.#openerNode = document.activeElement;
-		this.#heldNodes = [...ownerPlane.element.children].filter((besideNode) => besideNode !== this.screen && besideNode !== this.blocker.screen && besideNode.localName !== "balloon-stack" && !besideNode.inert);
 		for (const heldNode of this.#heldNodes) {
 			heldNode.inert = true;
 		}
@@ -377,7 +384,8 @@ export class ScreenFullView extends ScreenAbstract {
 		this.plane.screen = this;
 		if (this.screen) {
 			this.screen.classList.add("-lt-screen-events");
-			this.screen.focus && this.screen.focus();
+			// after a box the focus is back where it was
+			this.screen.contains(document.activeElement) || this.screen.focus();
 		}
 	}
 
@@ -434,13 +442,14 @@ export class ScreenInitial extends ScreenFullView {
 	activate(ownerPlane) {
 		this.plane = ownerPlane;
 		this.status = "active";
-		this.screen.classList.remove("ui-inactive");
+		this.screen.classList.remove("ui-inactive", "ui-disappear");
 		return this;
 	}
 
-	leave() {
+	/** It is seen under a box, and under a screen until that one covers it. */
+	leave(enteringScreen) {
 		this.status = "ready";
-		this.screen.classList.add("ui-inactive");
+		enteringScreen.isModal || enteringScreen.isBlocker || moveNode(this.screen, "ui-disappear", () => this.status === "ready" && this.screen.classList.add("ui-inactive"));
 		return this;
 	}
 

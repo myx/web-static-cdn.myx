@@ -71,7 +71,7 @@ export function tellSameTime(ownPlace, eventName, eventDetail) {
 	}
 }
 
-/** The marks of time under the plot: at round places of the calendar where these are few, or else evenly. */
+/** The marks of time under the plot: at round places of the calendar where these are few, or else evenly. On a line too narrow for all, every second one stays, or every fourth. */
 export function timeMarks(startDates, isDateOnly, stretchLength) {
 	// a date with no time is the same day everywhere, any other is where the person is
 	const partList = startDates.map((startDate) => isDateOnly
@@ -81,12 +81,28 @@ export function timeMarks(startDates, isDateOnly, stretchLength) {
 	const markedIndexes = MARK_RULES.map((markRule) => bucketIndexes.filter((bucketIndex) => markRule(partList[bucketIndex]))).find(({ length: markCount }) => markCount >= 3 && markCount <= MOST_MARKS)
 		?? bucketIndexes.filter((bucketIndex) => bucketIndex % Math.ceil(startDates.length / 4) === 0);
 	const isByMonth = stretchLength === "month" || (startDates.length > 1 && markedIndexes.every((bucketIndex) => partList[bucketIndex].monthDay === 1 && partList[bucketIndex].minuteCount === 0));
-	return markedIndexes.map((bucketIndex) => {
+	const markList = markedIndexes.map((bucketIndex) => {
 		const { minuteCount, monthCount } = partList[bucketIndex];
-		return markNode(bucketIndex, startDates.length, startDates[bucketIndex].toLocaleString(pageLanguage(), {
+		const markText = startDates[bucketIndex].toLocaleString(pageLanguage(), {
 			timeZone: isDateOnly ? "UTC" : undefined,
 			...isByMonth ? monthCount % 12 === 0 ? { year: "numeric" } : { month: "short" } : isDateOnly || minuteCount === 0 ? { day: "numeric", month: "short" } : { timeStyle: "short" }
-		}));
+		});
+		// a letter is about half as wide as the size of the words
+		return { markText, bucketIndex, markPlace: (bucketIndex + .5) / startDates.length, halfWidth: markText.length * .26 };
+	});
+	// how wide the line must be for every mark, every second or every fourth to stand clear of the next. One at an edge is pushed in, so it needs more
+	const roomBySteps = new Map([1, 2, 4].map((markStep) => [markStep, Math.max(0, ...markList.filter((markData, markIndex) => markIndex % markStep === 0).flatMap(({ markPlace, halfWidth }, markIndex, keptMarks) => {
+		if (markIndex === 0) {
+			return [];
+		}
+		const { markPlace: placeBefore, halfWidth: halfBefore } = keptMarks[markIndex - 1], clearDistance = halfBefore + halfWidth + .6;
+		return [clearDistance / (markPlace - placeBefore), (clearDistance + halfBefore) / markPlace, (clearDistance + halfWidth) / (1 - placeBefore)];
+	}))]));
+	return markList.map(({ markText, bucketIndex }, markIndex) => {
+		const timeNode = markNode(bucketIndex, startDates.length, markText);
+		// the lowest bit of its number says with which step a mark is there
+		markIndex > 0 && timeNode.style.setProperty("--lt-line-room", Math.ceil(roomBySteps.get(markIndex & -markIndex)));
+		return timeNode;
 	});
 }
 

@@ -45,7 +45,7 @@
 
 	:focus-visible {
 		outline: 2px solid currentColor;
-		outline-offset: 2px;
+		outline-offset: var(--lt-ring-gap, 2px);
 	}
 
 	[hidden] {
@@ -78,6 +78,8 @@
 		--lt-mode: "other";
 		--lt-clickable-sz: 10mm;
 		--lt-readable-sz: 6mm;
+		/* The size of the text that a person wants, as a factor. What a finger needs does not follow it. */
+		--lt-text-size: 1;
 
 		--lt-head-height: 2.8em;
 		--lt-right-context-sz: 0;
@@ -119,17 +121,17 @@
 	}
 
 	html {
-		font-size: var(--lt-clickable-sz);
+		font-size: calc(var(--lt-clickable-sz) * var(--lt-text-size));
 	}
 
 	body {
-		font-size: var(--lt-readable-sz);
+		font-size: calc(var(--lt-readable-sz) * var(--lt-text-size));
 		line-height: 1.3;
 	}
 
-	.-lt-clickable-font-size { font-size: var(--lt-clickable-sz); }
-	.-lt-readable-font-size { font-size: var(--lt-readable-sz); }
-	.-lt-weighted-font-size { font-size: var(--lt-weighted-sz); }
+	.-lt-clickable-font-size { font-size: calc(var(--lt-clickable-sz) * var(--lt-text-size)); }
+	.-lt-readable-font-size { font-size: calc(var(--lt-readable-sz) * var(--lt-text-size)); }
+	.-lt-weighted-font-size { font-size: calc(var(--lt-weighted-sz) * var(--lt-text-size)); }
 }
 
 @layer mlt.layout {
@@ -248,6 +250,9 @@
 		min-inline-size: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
+
+		/* the ring of the focus stands around the field */
+		&:has(search-field) { overflow: visible; }
 	}
 
 	header-side {
@@ -306,6 +311,7 @@
 	:is([data-i="person3"], [data-icon="person3"])::before { mask-image: url(i/person3.svg); }
 	:is([data-i="person4"], [data-icon="person4"])::before { mask-image: url(i/person4.svg); }
 	:is([data-i="add"], [data-icon="add"])::before { mask-image: url(i/add.svg); }
+	:is([data-i="automatic"], [data-icon="automatic"])::before { mask-image: url(i/automatic.svg); }
 	:is([data-i="back"], [data-icon="back"])::before { mask-image: url(i/back.svg); }
 	:is([data-i="newest"], [data-icon="newest"])::before { mask-image: url(i/newest.svg); }
 	:is([data-i="next"], [data-icon="next"])::before { mask-image: url(i/next.svg); }
@@ -315,6 +321,8 @@
 	:is([data-i="run"], [data-icon="run"])::before { mask-image: url(i/run.svg); }
 	:is([data-i="to-do"], [data-icon="to-do"])::before { mask-image: url(i/to-do.svg); }
 	:is([data-i="send"], [data-icon="send"])::before { mask-image: url(i/send.svg); }
+	:is([data-i="side-end"], [data-icon="side-end"])::before { mask-image: url(i/side-end.svg); }
+	:is([data-i="side-start"], [data-icon="side-start"])::before { mask-image: url(i/side-start.svg); }
 	:is([data-i="check"], [data-icon="check"])::before { mask-image: url(i/check.svg); }
 	:is([data-i="close"], [data-icon="close"])::before { mask-image: url(i/close.svg); }
 	:is([data-i="connect"], [data-icon="connect"])::before { mask-image: url(i/connect.svg); }
@@ -322,7 +330,10 @@
 	:is([data-i="edit"], [data-icon="edit"])::before { mask-image: url(i/edit.svg); }
 	:is([data-i="info"], [data-icon="info"])::before { mask-image: url(i/info.svg); }
 	:is([data-i="install"], [data-icon="install"])::before { mask-image: url(i/install.svg); }
+	:is([data-i="interface"], [data-icon="interface"])::before { mask-image: url(i/interface.svg); }
 	:is([data-i="key"], [data-icon="key"])::before { mask-image: url(i/key.svg); }
+	:is([data-i="language"], [data-icon="language"])::before { mask-image: url(i/language.svg); }
+	:is([data-i="letters"], [data-icon="letters"])::before { mask-image: url(i/letters.svg); }
 	:is([data-i="link"], [data-icon="link"])::before { mask-image: url(i/link.svg); }
 	:is([data-i="logout"], [data-icon="logout"])::before { mask-image: url(i/logout.svg); }
 	:is([data-i="menu"], [data-icon="menu"])::before { mask-image: url(i/menu.svg); }
@@ -330,7 +341,9 @@
 	:is([data-i="offline"], [data-icon="offline"])::before { mask-image: url(i/offline.svg); }
 	:is([data-i="open"], [data-icon="open"])::before { mask-image: url(i/open.svg); }
 	:is([data-i="open-tab"], [data-icon="open-tab"])::before { mask-image: url(i/open-tab.svg); }
+	:is([data-i="palette"], [data-icon="palette"])::before { mask-image: url(i/palette.svg); }
 	:is([data-i="question"], [data-icon="question"])::before { mask-image: url(i/question.svg); }
+	:is([data-i="power"], [data-icon="power"])::before { mask-image: url(i/power.svg); }
 	:is([data-i="remove"], [data-icon="remove"])::before { mask-image: url(i/remove.svg); }
 	:is([data-i="reset"], [data-icon="reset"])::before { mask-image: url(i/reset.svg); }
 	:is([data-i="retry"], [data-icon="retry"])::before { mask-image: url(i/retry.svg); }
@@ -650,6 +663,17 @@
 		background: none;
 		border: 0;
 		outline: 0;
+	}
+
+	/* the focus is on the input, and shown on the field */
+	search-field:has(> input:focus-visible) {
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
+	}
+
+	/* a place that scrolls cuts what stands out of it, so the ring of the focus lies inside each button there */
+	:is(stage-tabs, record-rows) {
+		--lt-ring-gap: -.2em;
 	}
 
 	/* a broken line with the word "or", between two ways */
@@ -973,6 +997,8 @@
 	}
 
 	:is(record-order, .row-menu) > button[data-i] {
+		display: flex;
+		align-items: center;
 		justify-content: center;
 		min-inline-size: 2em;
 		min-block-size: 2em;
@@ -1059,6 +1085,10 @@
 			flex: none;
 			max-inline-size: 45%;
 			opacity: .75;
+		}
+
+		record-rows td[data-common-head]::before {
+			content: attr(data-common-head) ": " attr(data-column);
 		}
 
 		record-rows td:is(.row-menu, [data-kind="command"]):empty {
@@ -1835,6 +1865,9 @@
 		display: flex;
 		gap: var(--lt-gap);
 		align-items: center;
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 2;
 		min-block-size: 2.5em;
 		padding-inline: var(--lt-gap);
 		cursor: pointer;
@@ -2311,6 +2344,16 @@
 		grid-row: 3;
 	}
 
+	/* where few letters fit in a row, the state stands under the text */
+	@container plane (inline-size < 20em) {
+		.tile > :is(i, .state:has(+ .count), .state + .count) {
+			grid-column: 2;
+			grid-row: auto;
+			justify-self: start;
+			margin-block: .2em;
+		}
+	}
+
 	pane-block {
 		display: grid;
 		grid-template-columns: 2em minmax(0, 1fr);
@@ -2775,12 +2818,54 @@
 		z-index: 2;
 		min-block-size: var(--lt-head-height);
 		padding: var(--lt-gap);
+		container: menu-head / inline-size;
 	}
 
 	menu-head > :is(menu-title, button[data-menu-toggle]) {
-		flex: 1;
+		flex: 1 1 auto;
 		min-inline-size: 0;
+		overflow-wrap: anywhere;
 		text-align: start;
+	}
+
+	menu-head > menu-title {
+		display: flex;
+		align-items: center;
+		gap: calc(var(--lt-gap) * 1.5);
+	}
+
+	/* the button gives way first: its word goes to a second line, which is cut off, and its picture stays */
+	menu-head > :is(.button-back, .button-clear) {
+		flex: 0 9999 auto;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		min-inline-size: max(var(--lt-clickable-sz), 1.25em + 2 * var(--lt-gap));
+		block-size: max(var(--lt-clickable-sz), 1.3em + 2 * var(--lt-gap));
+		overflow: clip;
+	}
+
+	menu-head > :is(.button-back, .button-clear)::before {
+		block-size: 100%;
+	}
+
+	menu-head > button[data-menu-toggle]::after, menu-head menu-label {
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+		-webkit-hyphens: auto;
+		hyphens: auto;
+	}
+
+	/* the picture alone in every head of a narrow pane, so that the arrows stand under each other */
+	@container menu-head (inline-size < 14em) {
+		menu-head > .button-clear {
+			flex-basis: 0;
+		}
+
+		menu-head > button[data-menu-toggle] {
+			gap: var(--lt-gap);
+			/* the corners of the turned arrow */
+			padding-inline-end: .15em;
+		}
 	}
 
 	menu-heading[data-icon] {
@@ -2819,7 +2904,10 @@
 		grid-template-columns: minmax(0, 1fr);
 	}
 
+	/* the names alone: a value with a hyphen that it does not have would be a wrong one */
 	.menu-facts dt {
+		-webkit-hyphens: auto;
+		hyphens: auto;
 		font-size: .85em;
 		opacity: .75;
 	}
@@ -2898,14 +2986,46 @@
 		border-radius: var(--lt-radius);
 	}
 
+	menu-picture {
+		display: flex;
+		flex: none;
+	}
+
+	/* the word and its value in one row, the slider under them */
+	.menu-gauge {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: calc(var(--lt-gap) * 1.5);
+		padding: var(--lt-gap);
+	}
+
+	.menu-gauge > input {
+		order: 2;
+		flex: 1 0 100%;
+		min-inline-size: 0;
+		min-block-size: var(--lt-clickable-sz);
+		margin: 0;
+		appearance: auto;
+		accent-color: var(--ui-accent, currentColor);
+	}
+
 	/* the value stands right after the word, and the arrow at the end */
 	menu-section button::after, menu-label, menu-words, menu-value {
 		flex: 0 1 auto;
 		overflow-wrap: break-word;
 	}
 
+	/* a long one, such as an address, breaks anywhere sooner than run out of its line */
 	menu-value {
 		order: 1;
+		overflow-wrap: anywhere;
+	}
+
+	/* with no room beside its word, a value stands under it. A picture, a ring or an arrow keeps the word in its line */
+	menu-section button:not([data-icon], [role="radio"], :has(> menu-arrow)):has(> menu-value) {
+		flex-wrap: wrap;
+		row-gap: 0;
 	}
 
 	/* the word stands in menu-words there, so that the dots run on after its last letter */
@@ -2914,7 +3034,7 @@
 	}
 
 	/* the reason stands under the word, over the whole width */
-	:is(menu-section, view-commands) button[aria-disabled="true"] {
+	:is(menu-section, view-commands, block-items) button[aria-disabled="true"] {
 		flex-wrap: wrap;
 		pointer-events: none;
 	}
@@ -2925,6 +3045,10 @@
 		font-size: 0.85em;
 		font-weight: 400;
 		overflow-wrap: anywhere;
+	}
+
+	block-items menu-refusal {
+		text-align: start;
 	}
 
 	menu-arrow {
@@ -2954,6 +3078,12 @@
 		border-radius: 50%;
 	}
 
+	/* a choice that stands alone begins with its picture, and its ring is at the end */
+	.choice-cards > [role="radio"]::before {
+		order: 2;
+		margin-inline-start: auto;
+	}
+
 	.-ui-scrollable {
 		overflow: hidden auto;
 		overscroll-behavior: contain;
@@ -2965,8 +3095,9 @@
 		rotate: 45deg;
 	}
 
+	/* a style that gives the ring a padding has a dot in it, and others fill it */
 	menu-section [aria-checked="true"]::before {
-		background: currentColor;
+		background: currentColor content-box;
 	}
 
 	.-ui-text-selectable {
@@ -3001,7 +3132,7 @@
 
 	/* where the open pane leaves little of the list, the chosen item stands out of it */
 	@container (inline-size < 27.5rem) {
-		plane:has(> context-screen.-lt-open) index-list:has(> .tile[aria-pressed="true"]) > .tile:not([aria-pressed="true"]) {
+		plane:has(> context-screen.-lt-open) index-list:has(.tile[aria-pressed="true"]) .tile:not([aria-pressed="true"]) {
 			opacity: .5;
 		}
 	}

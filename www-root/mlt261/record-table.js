@@ -6,6 +6,7 @@ import { commonHeads } from "./common-heads.js";
 import { isKnownPoint, linePoints } from "./line-plot.js";
 import { el, raiseState, replaceChildren, setText } from "./markup.js";
 import { syncList } from "./sync-list.js";
+import { nameOption } from "./option-words.js";
 import { momentDate, optionId, optionName, valueNode } from "./values.js";
 
 /** The service is asked once the typing has rested so long, in milliseconds. */
@@ -37,6 +38,7 @@ export class RecordTable {
 	#pickedBar = el("picked-bar", { hidden: true });
 	#pickedCount = el("picked-count");
 	#pickedActs = el("picked-acts");
+	#pickedStamp = "[]";
 	#allBox = el("input", { type: "checkbox" });
 	#orderChoice;
 
@@ -71,7 +73,7 @@ export class RecordTable {
 			// the choice of nothing has the name of the column, so the field says what it is about
 			if (columnOptions) {
 				const choiceNode = el("select", { "aria-label": columnLabel, onChange: () => takeFilter(choiceNode.value, 0) },
-					el("option", { value: "" }, columnLabel), ...columnOptions.map((optionData) => el("option", { value: optionId(optionData) }, optionName(optionData))));
+					el("option", { value: "" }, columnLabel), ...columnOptions.map((optionData) => nameOption(el("option", { value: optionId(optionData) }), optionData)));
 				this.#filterFields.set(columnName, choiceNode);
 				return el("record-filter", null, choiceNode);
 			}
@@ -152,18 +154,30 @@ export class RecordTable {
 		try {
 			const rowPage = await this.#readPage({ order: this.#rowOrder, filters: askedFilters, ...rowRange });
 			if (askNumber === this.#askNumber) {
-				const knownIds = new Set(firstIndex > 0 ? knownRows.map(({ id: rowId }) => rowId) : []);
+				const knownIds = new Set(firstIndex > 0 ? knownRows.map(({ id: rowId }) => rowId) : []), isMorePressed = document.activeElement === this.#moreButton;
 				this.#dropAsk();
 				this.#takeRows([...firstIndex > 0 ? knownRows : [], ...rowPage.rows.filter(({ id: rowId }) => !knownIds.has(rowId))], rowPage, Object.keys(askedFilters).length > 0);
+				// the pressed button is gone, so the next key goes from the last of the rows before into the new ones
+				isMorePressed && this.#moreButton.hidden && this.#holdFocus(this.#bodyNode.children[knownRows.length - 1] ?? this.#tableNode);
 			}
 		} catch (askError) {
 			if (askNumber === this.#askNumber) {
 				this.#dropAsk();
 				const retryButton = buttonNode("retry", null, { look: "command" });
-				retryButton.addEventListener("click", () => this.#askRows(rowRange));
+				retryButton.addEventListener("click", () => {
+					this.#holdFocus(this.#tableNode);
+					this.#askRows(rowRange);
+				});
 				this.#tableNode.querySelector("record-rows").before(el("record-fault", { role: "alert" }, el("span", null, askError.message), retryButton));
+				document.activeElement === this.#tableNode && retryButton.focus();
 			}
 		}
+	}
+
+	/** Gives the focus to a part that no key reaches, in place of a button that goes away. */
+	#holdFocus(heldNode) {
+		heldNode.tabIndex = -1;
+		heldNode.focus({ preventScroll: true });
 	}
 
 	#tellView() {
@@ -233,7 +247,7 @@ export class RecordTable {
 		syncList(this.#bodyNode, this.#shownRows, { stamp: JSON.stringify, build: (rowData) => {
 			const { id: rowId, cells: rowCells, isMarked, command: commandName, argument: commandArgument } = rowData, cellNodes = this.#columnList.map((columnData, columnIndex) => {
 				const shownValue = columnData.actNode ? columnData.actNode(rowData) : valueNode(rowCells[columnData.name], columnData);
-				return el("td", { "data-column": columnData.label ?? columnData.name, "data-kind": columnData.kind }, columnIndex === openIndex && commandName ? el("button", { type: "button", "mlt-click": commandName, "data-arg": commandArgument }, shownValue) : shownValue);
+				return el("td", { "data-column": columnData.label ?? columnData.name, "data-common-head": columnData.group, "data-kind": columnData.kind }, columnIndex === openIndex && commandName ? el("button", { type: "button", "mlt-click": commandName, "data-arg": commandArgument }, shownValue) : shownValue);
 			});
 			return el("tr", { "data-row": rowId, "aria-current": isMarked && "true" },
 				this.#actNodes && el("td", { class: "row-pick" }, el("input", { type: "checkbox", "aria-label": cellNodes[openIndex]?.textContent, onChange: ({ target: pickBox }) => {
@@ -268,8 +282,14 @@ export class RecordTable {
 		const { size: pickedCount } = this.#pickedIds;
 		this.#allBox.checked = pickedCount > 0 && pickedCount === this.#shownRows.length;
 		this.#allBox.indeterminate = pickedCount > 0 && pickedCount < this.#shownRows.length;
+		pickedCount === 0 && this.#pickedBar.contains(document.activeElement) && this.#allBox.focus();
 		this.#pickedBar.hidden = pickedCount === 0;
-		setText(this.#pickedCount, pickedCount);
-		replaceChildren(this.#pickedActs, ...pickedCount > 0 ? this.#actNodes(this.pickedRows) : []);
+		const { pickedRows } = this, pickedStamp = JSON.stringify(pickedRows);
+		// the buttons keep their focus while nothing that they act on changed
+		if (pickedStamp !== this.#pickedStamp) {
+			this.#pickedStamp = pickedStamp;
+			setText(this.#pickedCount, pickedCount);
+			replaceChildren(this.#pickedActs, ...pickedCount > 0 ? this.#actNodes(pickedRows) : []);
+		}
 	}
 }

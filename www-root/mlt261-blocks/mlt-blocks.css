@@ -140,6 +140,11 @@
 		vertical-align: text-bottom;
 	}
 
+	/* as in `stage-tabs`: the ring of the focus lies inside each button */
+	:is(tab-list, text-parts > nav, block-table) {
+		--lt-ring-gap: -.2em;
+	}
+
 	/* tabs that do not fit scroll in their own line */
 	tab-list {
 		display: flex;
@@ -1308,7 +1313,8 @@
 		position: absolute;
 		inset-inline-start: calc(var(--lt-place) * 1%);
 		overflow: hidden;
-		max-inline-size: calc(var(--lt-room, 100) * 1cqi - .4em);
+		/* on a line narrower than its room asks for, a mark has no width at all */
+		max-inline-size: min(var(--lt-room, 100) * 1cqi - .4em, (100cqi - var(--lt-line-room, 0) * 1em) * 999);
 		text-overflow: ellipsis;
 		translate: max(var(--lt-place) * -1cqi, min(-50%, (100 - var(--lt-place)) * 1cqi - 100%));
 	}
@@ -2013,8 +2019,10 @@
 		flex-direction: column;
 	}
 
+	/* what does not fit beside the name gathers at the end, so the states stand below one another */
 	.bars gauge-text {
 		order: -1;
+		justify-content: flex-end;
 	}
 
 	.bars gauge-name {
@@ -2123,6 +2131,12 @@
 	/* two texts, line beside line: a number and a text for each */
 	text-compare {
 		display: block;
+	}
+
+	compare-head > .button-next-gone {
+		display: flex;
+		gap: .4em;
+		align-items: center;
 	}
 
 	/* it stays in view, so the next place that goes is one press away */
@@ -2305,6 +2319,10 @@
 			flex: none;
 			max-inline-size: 45%;
 			opacity: .75;
+		}
+
+		view-block td[data-common-head]::before {
+			content: attr(data-common-head) ": " attr(data-column);
 		}
 	}
 
