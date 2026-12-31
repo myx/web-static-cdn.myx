@@ -3047,6 +3047,10 @@
 		padding: var(--lt-gap);
 	}
 
+	menu-block + menu-block {
+		margin-block-start: var(--lt-gap);
+	}
+
 	menu-entries {
 		margin-inline-start: 0.5em;
 		padding-inline-start: 0.8em;
@@ -3066,6 +3070,62 @@
 	menu-picture {
 		display: flex;
 		flex: none;
+	}
+
+	@media (pointer: coarse) {
+		menu-section [role="radio"] {
+			min-block-size: max(44px, var(--lt-clickable-sz));
+		}
+	}
+
+	/* a look in small: its head, its pane and a button. A look with no colours here shows nothing */
+	menu-sample {
+		order: 1;
+		flex: none;
+		box-sizing: border-box;
+		inline-size: 2.2em;
+		block-size: 1.4em;
+		margin-inline-start: auto;
+		border-block-start: .4em solid var(--sample-head, transparent);
+		border-radius: .15em;
+		background-color: var(--sample-pane, transparent);
+		forced-color-adjust: none;
+	}
+
+	menu-sample[data-look]::before {
+		content: "";
+		display: block;
+		inline-size: 1.2em;
+		block-size: .4em;
+		margin: .3em auto 0;
+		border-radius: .1em;
+		background-color: var(--sample-button, transparent);
+	}
+
+	menu-sample:is([data-look="baseline"], [data-look="soft"], [data-look="simple"], [data-look="boring"], [data-look="desktop"]) {
+		--sample-head: light-dark(#02a, #142f8f);
+		--sample-pane: light-dark(#6070c4, #336);
+		--sample-button: light-dark(#e5e5e5, color-mix(in srgb, #e5e5e5 18%, #1c1f29));
+		outline: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+	}
+
+	menu-sample[data-look="baseline"] {
+		background-image: repeating-linear-gradient(225deg, transparent 0 .2em, light-dark(#55a, #2a2a55) .2em .4em);
+	}
+
+	menu-sample[data-look="soft"] {
+		--sample-pane: light-dark(#737392, #2c2c40);
+		--sample-button: light-dark(#d3d5dc, #3a3d4d);
+	}
+
+	menu-sample[data-look="boring"] {
+		--sample-head: light-dark(#eee, #262626);
+		--sample-pane: light-dark(#f3f3f3, #1c1c1c);
+		--sample-button: light-dark(#e4e4e4, #333);
+	}
+
+	menu-sample[data-look="desktop"] {
+		--sample-pane: light-dark(#e9ebf0, #1c1e26);
 	}
 
 	/* the word and its value in one row, the slider under them */

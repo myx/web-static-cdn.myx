@@ -41,6 +41,7 @@
 	modal-screen[data-kind=alert] { color: var(--ui-ask); background-color: var(--ui-ask-back); --ui-head: var(--ui-ask-head); --ui-head-ink: #2b2200; } modal-screen[data-kind=success] { color: var(--ui-ok); background-color: var(--ui-ok-back); --ui-head: var(--ui-ok-head); }
 	modal-screen:is([data-kind=error], [data-kind=danger]) { color: var(--ui-bad); background-color: var(--ui-bad-back); --ui-head: var(--ui-bad-head); } modal-screen[data-kind=danger] { --ui-head: var(--ui-bad-head-harm); }
 	:is(.command, menu-block button), :is(view-commands, form-commands) > :is(button, a) { color: var(--ui-command-ink); background-color: var(--ui-command); }
+	menu-section [role=radio][aria-checked=true] { background-color: color-mix(in srgb, currentColor 16%, var(--ui-command)); }
 	@media (hover: hover) { :is(.command, menu-block button):hover, :is(view-commands, form-commands) > :is(button, a):hover { color: var(--ui-ink); background-color: var(--ui-raised); border-color: var(--ui-line); } }
 	:is(menu-block button, view-commands > button, block-items > button)[aria-disabled=true] { border-color: var(--ui-line); }
 	block-items > button.danger { color: var(--ui-bad); }
@@ -122,6 +123,7 @@
 	menu-section > menu-head { color: #111; background-color: var(--menu-tone, #0bc); border-color: #fff; } menu-section[data-menu=top] > menu-head { color: inherit; background-color: var(--ui-pane); }
 	.command, menu-block button, :is(view-commands, form-commands) > :is(button, a), .tile, modal-screen[data-tone], pane-block[data-i] { --ui-tint-text: light-dark(var(--tint-ink, #005), #f1f2f7); --ui-tint-fill: light-dark(var(--tint, #e5e5e5), color-mix(in srgb, var(--tint, #e5e5e5) 18%, #1c1f29)); }
 	:is(.command, menu-block button), :is(view-commands, form-commands) > :is(button, a):where([data-i]:not(.main, .danger)), .tile, modal-screen[data-tone], pane-block[data-i] { color: var(--ui-tint-text); background-color: var(--ui-tint-fill); }
+	menu-section [role=radio][aria-checked=true] { background-color: color-mix(in srgb, currentColor 16%, var(--ui-tint-fill)); }
 	:is(.command, menu-block button).danger { color: var(--ui-bad); background-color: var(--ui-bad-back); }
 	@media (hover: hover) {
 		:is(.command, menu-block button):hover, :is(view-commands, form-commands) > :is(button, a):hover { color: light-dark(var(--tint, #e5e5e5), #fff); background-color: light-dark(var(--tint-ink, #005), color-mix(in srgb, var(--tint, #e5e5e5) 35%, #1c1f29)); border-color: #fff; }
@@ -171,7 +173,7 @@
 	:is(.command, menu-block button, view-commands > :is(button, a)):is([data-i=add], [data-icon=add], [data-i=retry], [data-icon=retry], .main) { --ui-tint-text: light-dark(var(--tint-ink, #050), #f1f2f7); --ui-tint-fill: light-dark(var(--tint, #efe), color-mix(in srgb, var(--tint, #efe) 18%, #1c1f29)); }
 	:is(.command, menu-block button, view-commands > :is(button, a)):is([data-i=close], [data-icon=close], [data-i=clear], [data-icon=clear]) { --ui-tint-text: light-dark(var(--tint-ink, #005), #f1f2f7); --ui-tint-fill: light-dark(var(--tint, #eef), color-mix(in srgb, var(--tint, #eef) 18%, #1c1f29)); }
 	:is(.command, menu-block button, view-commands > button).button-cancel { --ui-tint-text: light-dark(var(--tint-ink, #333), #f1f2f7); --ui-tint-fill: light-dark(var(--tint, #ccc), color-mix(in srgb, var(--tint, #ccc) 18%, #1c1f29)); }
-	menu-block:not(.choice-cards):has(> :is([role=radio], .menu-gauge)) { color: light-dark(#553, #f1f2f7); background-color: light-dark(#ffc, color-mix(in srgb, #ffc 18%, #1c1f29)); } menu-block:not(.choice-cards) > [role=radio][aria-checked]:where(:not(:active)) { color: inherit; background-color: transparent; }
+	menu-block:not(.choice-cards):has(> :is([role=radio], .menu-gauge)) { color: light-dark(#553, #f1f2f7); background-color: light-dark(#ffc, color-mix(in srgb, #ffc 18%, #1c1f29)); } menu-block:not(.choice-cards) > [role=radio][aria-checked]:where(:not(:active)) { color: inherit; background-color: transparent; } menu-block:not(.choice-cards) > [role=radio][aria-checked=true]:where(:not(:active)) { background-color: color-mix(in srgb, currentColor 16%, transparent); }
 	/* the thing a menu is for is no command, so the pane shows through it */
 	menu-section > pane-block[data-i] { border-color: light-dark(#eee, #555); background-color: color-mix(in srgb, light-dark(#fff, #1c1f29) 70%, transparent); }
 	.choice-cards > button { --ui-tint-text: light-dark(#066, #f1f2f7); --ui-tint-fill: light-dark(#eff, color-mix(in srgb, #eff 18%, #1c1f29)); } .choice-cards > button:has(> [data-icon=automatic]) { --ui-tint-text: light-dark(#050, #f1f2f7); --ui-tint-fill: light-dark(#efe, color-mix(in srgb, #efe 18%, #1c1f29)); }
@@ -267,7 +269,7 @@
 	modal-body > view-image[data-i] { inline-size: min(8.8em, 60%); } modal-body > view-text { font-size: 1.2em; line-height: 1.3; }
 	modal-body :is(form-row, form-search) > input:not([type=checkbox], [type=radio]) { padding-block: .2em; padding-inline-start: .75em; font-size: 1.3em; line-height: 1.3; } modal-body > view-commands { justify-content: flex-end; }
 	menu-block { margin: var(--lt-gap); padding: 0; } menu-block + menu-block { margin-block-start: 1.4em; } menu-heading[data-icon] { padding: .2em .4em 0; gap: .3em; line-height: 1.3; }
-	menu-block:not(.choice-cards):has(> :is([role=radio], .menu-gauge)) { gap: 0; } .menu-gauge { gap: 0 .3em; padding: .2em .4em; } menu-block:not(.choice-cards) > [role=radio] { gap: .5em; padding-inline-start: 1em; font-size: .87em; }
+	menu-block:not(.choice-cards):has(> :is([role=radio], .menu-gauge)) { gap: 0; } .menu-gauge { gap: 0 .3em; padding: .2em .4em; } menu-block:not(.choice-cards) > [role=radio] { gap: .5em; padding-inline-start: 1em; }
 	menu-section > pane-block { grid-template-columns: 2.2em minmax(0, 1fr); padding: .3em .4em; } menu-section > pane-block::before { inline-size: 2.2em; block-size: 2.2em; }
 	header-side > button[data-i]::before { inline-size: 2em; block-size: 2em; }
 	.-ui-scrollable { scrollbar-width: thin; }

@@ -88,8 +88,8 @@ export function interfaceMenu(menuPlane, { language: languageOptions = {}, look:
 	const choiceEntries = (settingName, choiceLabels, startText, readIcon = () => undefined) => {
 		const ownName = ownText(settingName), hasEveryone = settingRules[settingName].everyone !== undefined;
 		return [
-			hasEveryone && { id: `${settingName}-everyone`, command: settingName, argument: "", icon: readIcon("everyone"), isChosen: ownName === "" },
-			...Object.entries(choiceLabels).map(([choiceName, choiceLabel]) => ({ id: choiceLabel ? settingName : `${settingName}-${choiceName}`, command: settingName, argument: choiceName, label: choiceLabel, icon: readIcon(choiceName), isChosen: choiceName === (ownName || (hasEveryone ? "" : startText)) }))
+			hasEveryone && { id: `${settingName}-everyone`, command: settingName, argument: "", icon: readIcon("everyone"), sample: settingName === "interface-look" && settingRules[settingName].everyone(), isChosen: ownName === "" },
+			...Object.entries(choiceLabels).map(([choiceName, choiceLabel]) => ({ id: choiceLabel ? settingName : `${settingName}-${choiceName}`, command: settingName, argument: choiceName, label: choiceLabel, icon: readIcon(choiceName), sample: settingName === "interface-look" && choiceName, isChosen: choiceName === (ownName || (hasEveryone ? "" : startText)) }))
 		];
 	};
 	const readMenu = () => {
