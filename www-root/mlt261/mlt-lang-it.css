@@ -16,6 +16,8 @@
 	view-text.unknown::after { content: "Qui non esiste nulla di simile."; }
 	view-text.obsolete::after { content: "Questa pagina è troppo vecchia per il servizio."; }
 	net-line.connection > span::after { content: "Nessuna connessione. I dati mostrati possono essere vecchi."; }
+	net-line.new-version > span::after { content: "È pronta una nuova versione."; }
+	button.button-new-version::after { content: "Carica"; }
 	view-text.error::after { content: "Qualcosa è andato storto."; }
 	view-text.empty::after, index-list[data-none=""]:empty::after { content: "Qui non c'è ancora nulla."; }
 	p.find-none::after { content: "Nessun risultato."; }

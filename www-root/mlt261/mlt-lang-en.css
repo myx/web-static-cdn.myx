@@ -16,6 +16,8 @@
 	view-text.unknown::after { content: "There is no such thing here."; }
 	view-text.obsolete::after { content: "This page is too old for the service."; }
 	net-line.connection > span::after { content: "No connection. What you see may be old."; }
+	net-line.new-version > span::after { content: "A new version is ready."; }
+	button.button-new-version::after { content: "Load it"; }
 	view-text.error::after { content: "Something went wrong."; }
 	view-text.empty::after, index-list[data-none=""]:empty::after { content: "Nothing here yet."; }
 	p.find-none::after { content: "Nothing found."; }

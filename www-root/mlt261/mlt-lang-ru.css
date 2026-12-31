@@ -16,6 +16,8 @@
 	view-text.unknown::after { content: "Здесь такого нет."; }
 	view-text.obsolete::after { content: "Эта страница слишком старая для службы."; }
 	net-line.connection > span::after { content: "Нет связи. Данные на экране могли устареть."; }
+	net-line.new-version > span::after { content: "Готова новая версия."; }
+	button.button-new-version::after { content: "Загрузить"; }
 	view-text.error::after { content: "Что-то пошло не так."; }
 	view-text.empty::after, index-list[data-none=""]:empty::after { content: "Здесь пока ничего нет."; }
 	p.find-none::after { content: "Ничего не найдено."; }

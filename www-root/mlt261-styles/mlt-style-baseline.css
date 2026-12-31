@@ -29,7 +29,7 @@
 	screen.connecting { --ui-head: #007; --ui-head-ink: #fff; } screen.offline { --ui-head: #eb0; --ui-head-ink: #2b2200; } screen.error { --ui-head: #b71414; --ui-head-ink: #fff; } screen.unknown { --ui-head: #755; --ui-head-ink: #fff; } screen.obsolete { --ui-head: #950; --ui-head-ink: #fff; } screen.javascript { --ui-head: #900; --ui-head-ink: #fee; }
 	screen.account { --ui-head: var(--ui-front, #446); --ui-head-ink: var(--ui-front-ink, #fff); } screen.session { --ui-head: var(--ui-front, #115c46); --ui-head-ink: var(--ui-front-ink, #fff); } screen.task { --ui-head: var(--ui-front, #4a3a8c); --ui-head-ink: var(--ui-front-ink, #fff); }
 
-	net-line { color: var(--ui-ask); background-color: var(--ui-ask-back); }
+	net-line { color: var(--ui-ask); background-color: var(--ui-ask-back); } net-line[data-level=info] { color: var(--ui-calm); background-color: var(--ui-calm-back); } net-line[data-level=done] { color: var(--ui-ok); background-color: var(--ui-ok-back); } net-line:is([data-level=error], [data-level=danger]) { color: var(--ui-bad); background-color: var(--ui-bad-back); }
 	drop-panel, hint-note { color: var(--ui-ink); background-color: var(--ui-back); border-color: var(--ui-line); }
 	context-screen { color: var(--ui-pane-ink); background-color: var(--ui-pane); }
 	side-pane { color: var(--ui-ink); background-color: var(--ui-back); border-color: var(--ui-line); } side-edge::before { background-color: var(--ui-line); } side-edge:is(:hover, :focus-visible, .pulled)::before { background-color: var(--ui-accent, var(--ui-calm)); }

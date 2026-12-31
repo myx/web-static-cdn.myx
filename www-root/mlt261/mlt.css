@@ -143,7 +143,10 @@
 
 	plane {
 		container: plane / inline-size;
-		--lt-line-room: 0px;
+		/* the lines at the foot: whether that of the connection shows, and how many others do */
+		--lt-net-line: 0;
+		--lt-lines: 0;
+		--lt-line-room: calc((var(--lt-net-line) + var(--lt-lines)) * 1.4rem + min(1, var(--lt-net-line) + var(--lt-lines)) * var(--lt-safe-bottom));
 		--lt-line-way: 1;
 		--lt-safe-start: var(--lt-safe-left);
 		--lt-safe-end: var(--lt-safe-right);
@@ -2596,17 +2599,20 @@
 		opacity: .55;
 	}
 
-	/* the lost connection, at the foot: the screen ends above it, so it covers nothing */
-	net-line {
+	/* the lines at the foot, that of the lost connection the lowest: the screen ends above them, so they cover nothing */
+	:is(net-line, line-stack) {
 		position: absolute;
 		inset-block: auto 0;
 		inset-inline: calc(var(--lt-right-context-sz) * var(--lt-pane-start)) calc(var(--lt-right-context-sz) * (1 - var(--lt-pane-start)));
 		z-index: 900;
+	}
+
+	net-line {
 		display: none;
 		align-items: center;
 		justify-content: center;
 		gap: .8em;
-		block-size: var(--lt-line-room);
+		block-size: calc(1.4rem + var(--lt-safe-bottom));
 		padding: 0 .8em var(--lt-safe-bottom);
 		font-size: 0.5rem;
 		line-height: 1.1;
@@ -2614,10 +2620,15 @@
 	}
 
 	plane:is([data-net="offline"], [data-net="connecting"]):not(:has(> screen:is(.offline, .connecting):not(.ui-disappear, .ui-hide))) {
-		--lt-line-room: calc(1.4rem + var(--lt-safe-bottom));
+		--lt-net-line: 1;
 
 		> net-line.connection {
 			display: flex;
+		}
+
+		> line-stack {
+			inset-block-end: calc(1.4rem + var(--lt-safe-bottom));
+			--lt-safe-bottom: 0px;
 		}
 
 		> screen {
@@ -2625,12 +2636,35 @@
 		}
 	}
 
-	/* an open pane that lies over the page lies over the line too */
-	context-screen.-lt-open ~ net-line {
+	plane:has(> line-stack > net-line) > screen {
+		--lt-safe-bottom: 0px;
+	}
+
+	line-stack > net-line {
+		position: relative;
+		inset: auto;
+		display: flex;
+	}
+
+	line-stack > net-line:not(:last-child) {
+		block-size: 1.4rem;
+		padding-block-end: 0;
+	}
+
+	/* an open pane that lies over the page lies over the lines too */
+	context-screen.-lt-open ~ :is(net-line, line-stack) {
 		z-index: 680;
 	}
 
+	net-line > span {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow: hidden;
+	}
+
 	net-line > button {
+		flex: none;
 		display: inline-flex;
 		align-items: center;
 		gap: .5em;
@@ -2775,7 +2809,7 @@
 	}
 
 	/* A pane that may lie over the page: it keeps its width while it moves, and the page keeps its place. */
-	plane[data-context-over] > :is(screen, net-line) {
+	plane[data-context-over] > :is(screen, net-line, line-stack) {
 		--lt-right-context-sz: 0px;
 		--lt-pane-open: 0;
 	}
@@ -2805,7 +2839,7 @@
 
 	/* where there is room for both, the pane always stands beside the page */
 	@container plane (inline-size >= 800px) {
-		plane[data-context-over="narrow"] > :is(screen, net-line) {
+		plane[data-context-over="narrow"] > :is(screen, net-line, line-stack) {
 			--lt-right-context-sz: var(--lt-pane-size);
 			--lt-pane-open: 1;
 		}

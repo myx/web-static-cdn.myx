@@ -1565,7 +1565,7 @@ export class Application {
 		const lastLists = lastListOptions && new KeptLists({ transport, serviceLists: this.serviceLists, keptValues: this.keptValues, ...lastListOptions });
 		if (fileOptions) {
 			const { reloadPage = () => location.reload(), ...workerOptions } = fileOptions;
-			this.keptFiles = new KeptFiles({ ...workerOptions, reloadPage: () => { this.unsentGuard.release(); reloadPage(); } });
+			this.keptFiles = new KeptFiles({ offerVersion: () => plane.showLine("new-version", { level: "info", command: "new-version" }), ...workerOptions, reloadPage: () => { this.unsentGuard.release(); reloadPage(); } });
 		}
 		new ConnectionGuide({ transport, plane, isOccupied: () => this.#shownAccount !== null || hasUnsent(), onConnect: () => this.keptFiles?.look(), openKept: () => lastLists?.open() ?? false });
 		const visitValues = new KeptValues(storagePrefix, "visit");
