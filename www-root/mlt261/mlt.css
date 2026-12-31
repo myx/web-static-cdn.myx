@@ -48,6 +48,11 @@
 		outline-offset: var(--lt-ring-gap, 2px);
 	}
 
+	/* a new screen has the focus for the keyboard, and it is no thing to press */
+	screen:focus-visible {
+		outline: 0;
+	}
+
 	[hidden] {
 		display: none !important;
 	}

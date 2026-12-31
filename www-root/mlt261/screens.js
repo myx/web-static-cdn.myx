@@ -384,8 +384,10 @@ export class ScreenFullView extends ScreenAbstract {
 		this.plane.screen = this;
 		if (this.screen) {
 			this.screen.classList.add("-lt-screen-events");
-			// after a box the focus is back where it was
-			this.screen.contains(document.activeElement) || this.screen.focus();
+			this.screen.tabIndex = -1;
+			// after a box the focus is back where it was, in this screen or in the pane beside it
+			const focusedNode = document.activeElement;
+			(focusedNode === document.body || (focusedNode?.closest("screen") ?? this.screen) !== this.screen) && this.screen.focus({ preventScroll: true });
 		}
 	}
 

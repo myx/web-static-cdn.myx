@@ -74,7 +74,7 @@ export class TalkView {
 					tellText("");
 				}
 				this.#endList.goToEnd();
-				if (document.activeElement === document.body || this.#talkNode.contains(document.activeElement)) {
+				if (document.activeElement.contains(this.#talkNode) || this.#talkNode.contains(document.activeElement)) {
 					fieldNode.focus({ preventScroll: true });
 				}
 			} catch (sendError) {

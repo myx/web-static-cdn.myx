@@ -287,10 +287,7 @@ export class Plane {
 			const hadFocus = lineNode.contains(document.activeElement);
 			lineNode.remove();
 			this.element.style.setProperty("--lt-lines", this.#lineStack.childElementCount);
-			if (hadFocus && this.view?.screen) {
-				this.view.screen.tabIndex = -1;
-				this.view.screen.focus({ preventScroll: true });
-			}
+			hadFocus && this.view?.screen.focus({ preventScroll: true });
 		};
 	}
 
