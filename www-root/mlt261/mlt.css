@@ -859,12 +859,34 @@
 		display: grid;
 		flex: none;
 		place-content: center;
-		min-inline-size: 2em;
-		min-block-size: 2em;
+		min-inline-size: 2.4em;
+		min-block-size: 2.4em;
 	}
 
-	index-header > button:not(.fold)::after {
+	index-header > button:not(.fold, .worded)::after {
 		font-size: 0;
+	}
+
+	/* a command in words has an edge, and goes under the name where the head is too narrow for both */
+	index-header:has(> .worded) {
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		/* stretched, WebKit keeps the height of one row as the list gets narrower */
+		align-self: start;
+	}
+
+	index-header:has(> .worded) > :is(span, .fold) {
+		flex: 1 1 8em;
+	}
+
+	index-header > button.worded {
+		display: inline-flex;
+		align-items: center;
+		gap: .4em;
+		margin-block: .3em;
+		padding-inline: .7em;
+		border: 1px solid currentColor;
+		border-radius: var(--lt-radius);
 	}
 
 	index-header:not(:has(> .fold)) > button:first-of-type {
@@ -3372,7 +3394,7 @@
 
 @layer mlt.state {
 	@media (hover: hover) {
-		index-header:not(:hover, :focus-within) > button:not(.fold) {
+		index-header:not(:hover, :focus-within) > button:not(.fold, .worded) {
 			opacity: .35;
 		}
 	}
