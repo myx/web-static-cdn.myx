@@ -3269,6 +3269,24 @@
 		margin-inline: .1em;
 	}
 
+	/* choices under one title are one box */
+	menu-block:not(.choice-cards):has(> :is([role="radio"], .menu-gauge)) {
+		gap: 0;
+		margin: calc(var(--lt-gap) * 2) var(--lt-gap);
+		padding: 0;
+	}
+
+	menu-block:has(> [role="radio"]) > menu-heading {
+		font-weight: 600;
+	}
+
+	@media (pointer: fine) {
+		menu-block:not(.choice-cards) > [role="radio"] {
+			min-block-size: 1.8em;
+			padding-block: .2em;
+		}
+	}
+
 	/* a choice that stands alone begins with its picture, and its ring is at the end */
 	.choice-cards > [role="radio"]::before {
 		order: 2;

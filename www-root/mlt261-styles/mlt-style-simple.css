@@ -41,6 +41,7 @@
 	modal-screen[data-kind=alert] { color: var(--ui-ask); background-color: var(--ui-ask-back); --ui-head: var(--ui-ask-head); --ui-head-ink: #2b2200; } modal-screen[data-kind=success] { color: var(--ui-ok); background-color: var(--ui-ok-back); --ui-head: var(--ui-ok-head); }
 	modal-screen:is([data-kind=error], [data-kind=danger]) { color: var(--ui-bad); background-color: var(--ui-bad-back); --ui-head: var(--ui-bad-head); } modal-screen[data-kind=danger] { --ui-head: var(--ui-bad-head-harm); }
 	:is(.command, menu-block button), :is(view-commands, form-commands) > :is(button, a) { color: var(--ui-command-ink); background-color: var(--ui-command); }
+	menu-block:not(.choice-cards):has(> :is([role=radio], .menu-gauge)) { color: var(--ui-command-ink); background-color: var(--ui-command); } menu-block:not(.choice-cards) > [role=radio] { border-color: transparent; } menu-block:not(.choice-cards) > [role=radio][aria-checked=false]:not(:hover, :active) { background-color: transparent; }
 	menu-section [role=radio][aria-checked=true] { background-color: color-mix(in srgb, currentColor 16%, var(--ui-command)); }
 	@media (hover: hover) { :is(.command, menu-block button):hover, :is(view-commands, form-commands) > :is(button, a):hover { color: var(--ui-ink); background-color: var(--ui-raised); border-color: var(--ui-line); } }
 	:is(menu-block button, view-commands > button, block-items > button)[aria-disabled=true] { border-color: var(--ui-line); }
@@ -83,6 +84,7 @@
 }
 /* shared: the mark of a chosen command, and the flat look of one that cannot be used */
 @layer mlt.look.decor {
+	menu-block:not(.choice-cards) > [role=radio] { box-shadow: none; }
 	:is(.command, menu-block button)[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--ui-title); }
 	:is(board-panel, item-row):is(.drop-before, .drop-after), .drop-here { outline: 3px solid var(--ui-title); }
 	line-plot > i { outline: 2px solid var(--ui-back); }
@@ -121,8 +123,8 @@
 	screen.obsolete { --ui-back: light-dark(#ffe, #2a2413); --ui-ink: light-dark(#950, #fc6); } screen.error { --ui-back: #b22; --ui-ink: #ffb; --ui-head: #fa0; --ui-head-ink: #500; } screen.javascript { --ui-back: light-dark(#fee, #2c1414); --ui-ink: light-dark(#900, #faa); }
 
 	menu-section > menu-head { color: #111; background-color: var(--menu-tone, #0bc); border-color: #fff; } menu-section[data-menu=top] > menu-head { color: inherit; background-color: var(--ui-pane); }
-	.command, menu-block button, :is(view-commands, form-commands) > :is(button, a), .tile, modal-screen[data-tone], pane-block[data-i] { --ui-tint-text: light-dark(var(--tint-ink, #005), #f1f2f7); --ui-tint-fill: light-dark(var(--tint, #e5e5e5), color-mix(in srgb, var(--tint, #e5e5e5) 18%, #1c1f29)); }
-	:is(.command, menu-block button), :is(view-commands, form-commands) > :is(button, a):where([data-i]:not(.main, .danger)), .tile, modal-screen[data-tone], pane-block[data-i] { color: var(--ui-tint-text); background-color: var(--ui-tint-fill); }
+	.command, menu-block button, menu-block:not(.choice-cards):has(> :is([role=radio], .menu-gauge)), :is(view-commands, form-commands) > :is(button, a), .tile, modal-screen[data-tone], pane-block[data-i] { --ui-tint-text: light-dark(var(--tint-ink, #005), #f1f2f7); --ui-tint-fill: light-dark(var(--tint, #e5e5e5), color-mix(in srgb, var(--tint, #e5e5e5) 18%, #1c1f29)); }
+	:is(.command, menu-block button), menu-block:not(.choice-cards):has(> :is([role=radio], .menu-gauge)), :is(view-commands, form-commands) > :is(button, a):where([data-i]:not(.main, .danger)), .tile, modal-screen[data-tone], pane-block[data-i] { color: var(--ui-tint-text); background-color: var(--ui-tint-fill); }
 	menu-section [role=radio][aria-checked=true] { background-color: color-mix(in srgb, currentColor 16%, var(--ui-tint-fill)); }
 	:is(.command, menu-block button).danger { color: var(--ui-bad); background-color: var(--ui-bad-back); }
 	@media (hover: hover) {
@@ -170,7 +172,7 @@
 @layer mlt.look.decor {
 	:is(.command, menu-block button), :is(view-commands, form-commands) > :is(button, a) { border-style: solid; border-width: 1px; border-radius: .4em; }
 	.tile { border-width: 1px; border-radius: 1em; } pane-block, .card { border-radius: .4em; }
-	menu-section > menu-head { border-start-start-radius: .4rem; }
+	menu-section > menu-head { border-start-start-radius: .4rem; } menu-block:not(.choice-cards):has(> :is([role=radio], .menu-gauge)) { border-radius: .4em; }
 	modal-screen { border-style: solid; border-width: 2px; border-radius: .4rem; }
 }
 /* simple: the room its borders take */
