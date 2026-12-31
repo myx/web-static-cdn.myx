@@ -172,6 +172,8 @@
 	:is(.command, menu-block button, view-commands > :is(button, a)):is([data-i=close], [data-icon=close], [data-i=clear], [data-icon=clear]) { --ui-tint-text: light-dark(var(--tint-ink, #005), #f1f2f7); --ui-tint-fill: light-dark(var(--tint, #eef), color-mix(in srgb, var(--tint, #eef) 18%, #1c1f29)); }
 	:is(.command, menu-block button, view-commands > button).button-cancel { --ui-tint-text: light-dark(var(--tint-ink, #333), #f1f2f7); --ui-tint-fill: light-dark(var(--tint, #ccc), color-mix(in srgb, var(--tint, #ccc) 18%, #1c1f29)); }
 	menu-block:not(.choice-cards):has(> :is([role=radio], .menu-gauge)) { color: light-dark(#553, #f1f2f7); background-color: light-dark(#ffc, color-mix(in srgb, #ffc 18%, #1c1f29)); } menu-block:not(.choice-cards) > [role=radio][aria-checked]:where(:not(:active)) { color: inherit; background-color: transparent; }
+	/* the thing a menu is for is no command, so the pane shows through it */
+	menu-section > pane-block[data-i] { border-color: light-dark(#eee, #555); background-color: color-mix(in srgb, light-dark(#fff, #1c1f29) 70%, transparent); }
 	.choice-cards > button { --ui-tint-text: light-dark(#066, #f1f2f7); --ui-tint-fill: light-dark(#eff, color-mix(in srgb, #eff 18%, #1c1f29)); } .choice-cards > button:has(> [data-icon=automatic]) { --ui-tint-text: light-dark(#050, #f1f2f7); --ui-tint-fill: light-dark(#efe, color-mix(in srgb, #efe 18%, #1c1f29)); }
 	:is(.command, menu-block button, view-commands > button, form-commands > button).danger { color: light-dark(#500, #ffb0a9); background-color: light-dark(#fee, #521614); }
 	@media (hover: hover) {
@@ -223,6 +225,7 @@
 	.tile:where(:not(div)):hover { box-shadow: -.1em -.1em .15em light-dark(#fff, #444), .25em .25em .4em rgb(0 0 0 / .66); }
 	.tile:where(:not(div)):active { box-shadow: -.1em -.1em .15em light-dark(#fff, #444), .05em .05em .1em rgb(0 0 0 / .66); }
 	.tile[aria-pressed=true] { border-radius: .25em; box-shadow: var(--look-chosen); }
+	menu-section > pane-block { border-style: solid; border-width: 1px; }
 	pane-block, .card { border-radius: .4em; box-shadow: .1em .1em .2em rgb(0 0 0 / .45); }
 	modal-screen { border-style: solid; border-width: .1em; border-radius: .4rem .4rem .075rem .4rem; box-shadow: inset -.25rem -.25rem .5rem -.25rem #fff, inset .125rem .25rem .5rem -.25rem #000, inset -.35rem -.35rem .2rem -.3rem rgb(255 255 255 / .5), .25rem .25rem .25rem rgb(0 0 0 / .5); }
 	modal-head { border-start-start-radius: .4rem; border-start-end-radius: .4rem; }
@@ -250,6 +253,7 @@
 	view-image::before, .tile:where(:not(div)):is(:hover, [aria-pressed=true])::before, .tile:where(:not(div)):is(:hover, [aria-pressed=true])::after { opacity: 1; }
 	screen-head, modal-head, menu-head, :is(.command, menu-block button), :is(view-commands, form-commands) > :is(button, a) { font-weight: 400; }
 	@container plane (inline-size < 700px) { screen, modal-screen, context-screen { letter-spacing: calc(var(--ui-font-space, 0em) - .02em); } index-header { font-weight: 400; } }
+	menu-section > pane-block::before { opacity: .5; }
 }
 /* baseline: a head stands over the body it throws a shadow on, and the strip of lists has room for the glow of the chosen one */
 @layer mlt.look.layout {
@@ -263,6 +267,7 @@
 	modal-body :is(form-row, form-search) > input:not([type=checkbox], [type=radio]) { padding-block: .2em; padding-inline-start: .75em; font-size: 1.3em; line-height: 1.3; } modal-body > view-commands { justify-content: flex-end; }
 	menu-block { margin: var(--lt-gap); padding: 0; } menu-block + menu-block { margin-block-start: 1.4em; } menu-heading[data-icon] { padding: .2em .4em 0; gap: .3em; line-height: 1.3; }
 	menu-block:not(.choice-cards):has(> :is([role=radio], .menu-gauge)) { gap: 0; } .menu-gauge { gap: 0 .3em; padding: .2em .4em; } menu-block:not(.choice-cards) > [role=radio] { gap: .5em; padding-inline-start: 1em; font-size: .87em; } menu-section [role=radio]::before { padding: .17em; inline-size: 1.05em; block-size: 1.05em; }
+	menu-section > pane-block { grid-template-columns: 2.2em minmax(0, 1fr); padding: .3em .4em; } menu-section > pane-block::before { inline-size: 2.2em; block-size: 2.2em; }
 	header-side > button[data-i]::before { inline-size: 2em; block-size: 2em; }
 	.-ui-scrollable { scrollbar-width: thin; }
 }

@@ -2373,6 +2373,11 @@
 		overflow-wrap: anywhere;
 	}
 
+	/* in line with the entries under it */
+	menu-section > pane-block {
+		margin: var(--lt-gap);
+	}
+
 	pane-block > .state {
 		justify-self: start;
 		margin-block-start: .3em;
