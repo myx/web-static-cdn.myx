@@ -3229,6 +3229,12 @@
 		-webkit-overflow-scrolling: touch;
 	}
 
+	/* the page scrolls and not the part, so that the foot comes at its end */
+	screen-body.-ui-scrollable > .-ui-scrollable:has(+ screen-foot) {
+		flex: 1 0 auto;
+		overflow: visible;
+	}
+
 	[aria-expanded="true"] > menu-arrow {
 		rotate: 45deg;
 	}
