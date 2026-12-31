@@ -674,6 +674,7 @@
 	/* a place that scrolls cuts what stands out of it, so the ring of the focus lies inside each button there */
 	:is(stage-tabs, record-rows) {
 		--lt-ring-gap: -.2em;
+		--lt-ring-glow: none;
 	}
 
 	/* a broken line with the word "or", between two ways */
@@ -743,6 +744,12 @@
 	@media (pointer: coarse) {
 		:is(index-menu, picked-bar) > button {
 			min-block-size: var(--lt-clickable-sz);
+		}
+
+		/* a link that stands alone takes a press above and below its words, and moves nothing */
+		:is(view-block, form-value, value-copy) > a:only-of-type {
+			padding-block: .4em;
+			margin-block: -.4em;
 		}
 	}
 

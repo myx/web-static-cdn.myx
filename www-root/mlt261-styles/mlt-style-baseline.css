@@ -195,7 +195,7 @@
 		--look-pressed: inset .1em .1em .1em rgb(0 0 0 / .75), .01em .01em .01em rgb(0 0 0 / .25);
 		--look-chosen: inset 0 0 .6em .1em #7ff, 0 0 0 .12em var(--ui-title), 0 0 .6em .5em #7ff;
 	}
-	:is(button, a, input:not(search-field > input), select, textarea, summary):focus-visible { outline: .15em solid var(--ui-title); outline-offset: var(--lt-ring-gap, .1em); box-shadow: 0 0 .5em .45em #7ff; }
+	:is(button, a, input:not(search-field > input), select, textarea, summary):focus-visible { outline: .15em solid var(--ui-title); outline-offset: var(--lt-ring-gap, .1em); box-shadow: var(--lt-ring-glow, 0 0 .5em .45em #7ff); }
 	/* counted from the corner above, so the stripes of a head that sticks there go on in the pane */
 	body, context-screen, menu-section[data-menu=top] > menu-head { background-image: repeating-linear-gradient(225deg, var(--ui-pane) 0 10px, var(--ui-pane-stripe) 10px 20px); }
 	:is(screen.session, screen.task) > screen-head { background-image: repeating-linear-gradient(-45deg, var(--ui-pane) 0 10px, var(--ui-pane-stripe) 10px 20px); }
