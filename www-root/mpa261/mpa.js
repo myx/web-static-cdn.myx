@@ -1389,6 +1389,11 @@ export class ScreenTrail {
 		return this.#trailSteps.length;
 	}
 
+	/** Every screen that Back can reach, the first one first. Those that are no longer in the page are among them, so typed text is looked for here. */
+	get screens() {
+		return this.#trailSteps.map(({ screen: heldScreen }) => heldScreen);
+	}
+
 	/** The steps for what a link on this screen opens. The screen is kept from now on. */
 	stepsOn(leftScreen, leftState) {
 		leftScreen.isKept = true;

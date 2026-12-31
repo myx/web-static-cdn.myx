@@ -127,7 +127,8 @@ export function tagsNode(tagList, commandName = null) {
 	]));
 }
 
-const listText = (listValues, fieldData) => listValues.map((listValue) => choiceText(listValue, fieldData)).join(", ");
+/** One value in place of a list is a list of one. */
+const listText = (listValues, fieldData) => [listValues].flat().map((listValue) => choiceText(listValue, fieldData)).join(", ");
 
 /** A person or a team by name: that of the option, else the one the value carries, else the value. */
 const partyNode = (iconName, partyValue, fieldData) => el("value-name", { "data-icon": iconName }, optionName(fieldOption(partyValue, fieldData) ?? partyValue.name ?? optionId(partyValue)));
@@ -257,7 +258,7 @@ const VALUE_WRITERS = {
 	several: listText,
 	list: listText,
 	// data of a service can name no command, so its tags are marks alone
-	tags: (tagList) => tagsNode(tagList),
+	tags: (tagList) => tagsNode([tagList].flat()),
 	person: (partyValue, fieldData) => partyNode("person", partyValue, fieldData),
 	team: (partyValue, fieldData) => partyNode("group", partyValue, fieldData),
 	// the name is the title and the accessible name, so nothing is said by the picture alone

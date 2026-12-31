@@ -165,6 +165,13 @@
 		grid-column: 2;
 	}
 
+	/* in a line of text a picture has a size only as a block of its own */
+	option-name[data-icon]::before {
+		display: inline-block;
+		margin-inline-end: .4em;
+		vertical-align: text-bottom;
+	}
+
 	form-choice[data-shows="tabs"] {
 		display: flex;
 		flex-wrap: wrap;
